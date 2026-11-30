@@ -29,14 +29,22 @@ export default function EditorPage() {
       >
         <Scene />
         <ViewControls />
+        {/* Phone: home link in the corner of the 3D view */}
+        <Link
+          href="/"
+          className="absolute top-3 left-3 rounded-lg bg-white/85 px-3 py-1.5 text-base font-bold tracking-tight backdrop-blur font-stretch-semi-expanded md:hidden"
+        >
+          Rupa
+        </Link>
       </section>
 
       <aside className="flex min-h-0 flex-1 flex-col border-t md:order-first md:w-72 md:flex-none md:border-t-0 md:border-r">
         {/* Controls scroll; the download button below them stays put */}
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4">
+          {/* Desktop: home link at the top of the sidebar */}
           <Link
             href="/"
-            className="self-start text-lg font-bold tracking-tight font-stretch-semi-expanded"
+            className="hidden self-start text-lg font-bold tracking-tight font-stretch-semi-expanded md:block"
           >
             Rupa
           </Link>
