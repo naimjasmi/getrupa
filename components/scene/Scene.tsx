@@ -29,10 +29,10 @@ export function Scene() {
         enablePan={false}
         minDistance={1.5}
         maxDistance={5}
-        // Keep the camera between slightly above and level with the product,
-        // so it can't flip underneath
-        minPolarAngle={Math.PI / 5}
-        maxPolarAngle={Math.PI / 2}
+        // Tilt from almost straight above (0) to a little below level
+        // (PI / 2 is level). Not all the way under, so it can't flip over.
+        minPolarAngle={0.15}
+        maxPolarAngle={Math.PI * 0.62}
       />
 
       <Suspense fallback={null}>

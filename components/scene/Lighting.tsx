@@ -24,13 +24,13 @@ export function Lighting({ preset }: { preset: LightingId }) {
   )
 }
 
-// Turns the lighting with the camera as it orbits, so the lights stay in the
-// same place relative to the viewer (like a photographer's light stands moving
-// with the camera). Without this, orbiting moves the camera through the
-// light's dark side and dark stripes slide across the product.
+// Turns the lighting with the camera as it orbits and tilts, so the lights
+// stay in the same place relative to the viewer (like a photographer's light
+// stands moving with the camera). Without this, orbiting moves the camera
+// through the light's dark side and dark stripes slide across the product.
 function LightsFollowCamera() {
   useFrame(({ camera, scene }) => {
-    scene.environmentRotation.y = Math.atan2(camera.position.x, camera.position.z)
+    scene.environmentRotation.copy(camera.rotation)
   })
   return null
 }
