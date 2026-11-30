@@ -1,69 +1,93 @@
-import Image from "next/image";
+import Link from 'next/link'
+import { HeroDemo } from '@/components/landing/HeroDemo'
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
+
+const steps = [
+  {
+    title: 'Pick a product',
+    text: 'A 900ml tumbler or a phone case, in the colour you sell.',
+  },
+  {
+    title: 'Add your logo',
+    text: 'Upload a PNG, JPG or WebP and place it where it will be printed.',
+  },
+  {
+    title: 'Save the photo',
+    text: 'Download a sharp image, ready for your Shopee or TikTok Shop listing.',
+  },
+]
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <div className="min-h-dvh bg-paper text-ink">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
+        <Link
+          href="/"
+          className={`rounded text-xl font-bold tracking-tight font-stretch-semi-expanded ${focusRing}`}
+        >
+          Rupa
+        </Link>
+        <Link
+          href="/editor"
+          className={`rounded-lg border border-ink/15 px-3 py-1.5 text-sm font-medium hover:bg-white ${focusRing}`}
+        >
+          Open editor
+        </Link>
+      </header>
+
+      <main>
+        {/* Hero, set on a studio backdrop like a product photo */}
+        <section className="mx-3 rounded-3xl bg-sweep md:mx-5">
+          <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pt-10 pb-8 md:grid-cols-[1.25fr_1fr] md:py-16">
+            <div>
+              <h1 className="text-[2.75rem] leading-[0.95] font-bold tracking-tight text-balance font-stretch-semi-expanded sm:text-6xl lg:text-[4.25rem]">
+                See your product before it’s made.
+              </h1>
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-ink/75">
+                Put your logo on a tumbler or phone case, turn it around in 3D, and save a photo
+                for your shop listing. It all happens in your browser.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <Link
+                  href="/editor"
+                  className={`rounded-xl bg-brand px-5 py-3 font-semibold text-white hover:bg-brand/90 ${focusRing}`}
+                >
+                  Make a mockup
+                </Link>
+                <p className="text-sm text-ink/70">No sign-up. Your images stay on your device.</p>
+              </div>
+            </div>
+
+            <HeroDemo />
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-5 py-16 md:py-24">
+          <h2 className="text-2xl font-bold tracking-tight font-stretch-semi-expanded md:text-3xl">
+            How it works
+          </h2>
+          <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
+            {steps.map((step, i) => (
+              <li key={step.title} className="border-t border-ink/15 pt-5">
+                <span className="text-4xl font-bold text-ink/25 font-stretch-semi-expanded">
+                  {i + 1}
+                </span>
+                <h3 className="mt-3 text-lg font-semibold">{step.title}</h3>
+                <p className="mt-1 max-w-xs leading-relaxed text-ink/75">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
       </main>
+
+      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-ink/10 px-5 py-8 text-sm text-ink/70">
+        <p>Rupa means “appearance” in Malay.</p>
+        <Link href="/editor" className={`rounded underline-offset-4 hover:underline ${focusRing}`}>
+          Open the editor
+        </Link>
+      </footer>
     </div>
-  );
+  )
 }

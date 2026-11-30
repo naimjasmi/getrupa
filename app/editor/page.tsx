@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { Scene } from '@/components/scene/Scene'
 import { ColorPicker } from '@/components/sidebar/ColorPicker'
 import { LogoUpload } from '@/components/sidebar/LogoUpload'
@@ -14,6 +15,10 @@ export default function EditorPage() {
   return (
     <main className="flex h-dvh flex-col md:flex-row">
       <aside className="flex flex-col gap-6 border-b p-4 md:w-64 md:border-r md:border-b-0">
+        <Link href="/" className="self-start text-lg font-bold tracking-tight font-stretch-semi-expanded">
+          Rupa
+        </Link>
+
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-neutral-600">Product</h2>
           <div className="flex gap-2 md:flex-col">
