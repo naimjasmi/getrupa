@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { ProductId } from './products'
+import type { Background, LightingId } from './scene-options'
 
 // Where the logo sits on the print area. All values are relative, so the same
 // settings work on any product size.
@@ -19,9 +20,9 @@ type EditorState = {
   // leaves the user's device.
   logoUrl: string | null
   logoTransform: LogoTransform
-  // Colour behind the product, in the editor and in exported images.
-  // (Background options come later; for now it's fixed.)
-  background: string
+  // Behind the product, in the editor and in exported images
+  background: Background
+  lighting: LightingId
   // How far the product is turned on its turntable, in degrees
   productTurn: number
   // Changing this number resets the camera to the product's starting view
@@ -31,6 +32,8 @@ type EditorState = {
   setProductColor: (color: string) => void
   setLogo: (file: File | null) => void
   setLogoTransform: (changes: Partial<LogoTransform>) => void
+  setBackground: (background: Background) => void
+  setLighting: (lighting: LightingId) => void
   resetLogoTransform: () => void
   turnProduct: (degrees: number) => void
   resetView: () => void
@@ -41,7 +44,8 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
   productColor: '#e8e4dc',
   logoUrl: null,
   logoTransform: DEFAULT_LOGO_TRANSFORM,
-  background: '#dde3ea', // same as the `sweep` brand colour
+  background: { type: 'solid', color: '#dde3ea' }, // the `sweep` brand colour
+  lighting: 'studio',
   productTurn: 0,
   viewResetCount: 0,
 
@@ -55,6 +59,8 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
   },
   setLogoTransform: (changes) => set((s) => ({ logoTransform: { ...s.logoTransform, ...changes } })),
   resetLogoTransform: () => set({ logoTransform: DEFAULT_LOGO_TRANSFORM }),
+  setBackground: (background) => set({ background }),
+  setLighting: (lighting) => set({ lighting }),
   turnProduct: (degrees) => set((s) => ({ productTurn: s.productTurn + degrees })),
   resetView: () => set((s) => ({ productTurn: 0, viewResetCount: s.viewResetCount + 1 })),
 }))

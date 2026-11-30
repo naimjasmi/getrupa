@@ -3,6 +3,7 @@
 import { Suspense, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { ContactShadows, Environment, OrbitControls } from '@react-three/drei'
+import { lightingPresets } from '@/lib/scene-options'
 import { useEditorStore } from '@/lib/store'
 import { ProductModel } from '@/components/scene/ProductModel'
 
@@ -26,7 +27,7 @@ export default function HeroScene() {
         maxPolarAngle={Math.PI / 2}
       />
       <Suspense fallback={null}>
-        <Environment preset="studio" />
+        <Environment files={lightingPresets.studio.file} />
         <ProductModel productId="tumbler" color={productColor} />
       </Suspense>
       <ContactShadows position={[0, -0.8, 0]} opacity={0.35} scale={4} blur={2.5} far={1.5} />

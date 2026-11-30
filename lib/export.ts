@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { Background } from './scene-options'
 
 // The 3D canvas lives inside <Canvas>, but the download button is outside it.
 // <ExportHandle> (inside the Canvas) registers the renderer here so
@@ -18,7 +19,7 @@ export function setExportTarget(next: ExportTarget | null) {
 
 type ExportOptions = {
   fileName: string
-  background: string
+  background: Background
   watermark: boolean
   size?: number // output is a square, size x size pixels
 }
@@ -32,8 +33,7 @@ export async function exportPng({ fileName, background, watermark, size = 2048 }
   out.height = size
   const ctx = out.getContext('2d')
 
-  ctx.fillStyle = background
-  ctx.fillRect(0, 0, size, size)
+  fillBackground(ctx, background, size)
 
   // Render one high-res square frame, copy it, then put everything back.
   // This all happens before the browser paints, so the user sees no flicker.
@@ -60,6 +60,19 @@ export async function exportPng({ fileName, background, watermark, size = 2048 }
   const blob = await new Promise<Blob | null>((resolve) => out.toBlob(resolve, 'image/png'))
   if (!blob) throw new Error('Could not create the image.')
   download(blob, fileName)
+}
+
+function fillBackground(ctx: CanvasRenderingContext2D, bg: Background, size: number) {
+  if (bg.type === 'transparent') return // leave the PNG see-through
+  if (bg.type === 'solid') {
+    ctx.fillStyle = bg.color
+  } else {
+    const gradient = ctx.createLinearGradient(0, 0, 0, size) // top to bottom
+    gradient.addColorStop(0, bg.from)
+    gradient.addColorStop(1, bg.to)
+    ctx.fillStyle = gradient
+  }
+  ctx.fillRect(0, 0, size, size)
 }
 
 // A small "Made with Rupa" tag in the bottom-right corner.

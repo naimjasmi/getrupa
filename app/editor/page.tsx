@@ -3,12 +3,15 @@
 import Link from 'next/link'
 import { Scene } from '@/components/scene/Scene'
 import { ViewControls } from '@/components/scene/ViewControls'
+import { BackgroundPicker } from '@/components/sidebar/BackgroundPicker'
 import { ColorPicker } from '@/components/sidebar/ColorPicker'
 import { ExportButton } from '@/components/sidebar/ExportButton'
 import { LogoPosition } from '@/components/sidebar/LogoPosition'
+import { LightingPicker } from '@/components/sidebar/LightingPicker'
 import { LogoUpload } from '@/components/sidebar/LogoUpload'
 import { Button } from '@/components/ui/button'
 import { products, type ProductId } from '@/lib/products'
+import { backgroundStyle } from '@/lib/scene-options'
 import { useEditorStore } from '@/lib/store'
 
 // Layout: the page itself never scrolls.
@@ -25,7 +28,7 @@ export default function EditorPage() {
       {/* Same background as the exported image, so what you see is what you get */}
       <section
         className="relative h-[50dvh] shrink-0 md:h-auto md:flex-1"
-        style={{ backgroundColor: background }}
+        style={backgroundStyle(background)}
       >
         <Scene />
         <ViewControls />
@@ -79,6 +82,16 @@ export default function EditorPage() {
           <section className="flex flex-col gap-2">
             <h2 className="text-sm font-medium text-neutral-600">Colour</h2>
             <ColorPicker />
+          </section>
+
+          <section className="flex flex-col gap-2">
+            <h2 className="text-sm font-medium text-neutral-600">Lighting</h2>
+            <LightingPicker />
+          </section>
+
+          <section className="flex flex-col gap-2">
+            <h2 className="text-sm font-medium text-neutral-600">Background</h2>
+            <BackgroundPicker />
           </section>
         </div>
 
