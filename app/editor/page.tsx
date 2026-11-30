@@ -2,6 +2,7 @@
 
 import { Scene } from '@/components/scene/Scene'
 import { ColorPicker } from '@/components/sidebar/ColorPicker'
+import { LogoUpload } from '@/components/sidebar/LogoUpload'
 import { Button } from '@/components/ui/button'
 import { products, type ProductId } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
@@ -26,6 +27,11 @@ export default function EditorPage() {
               </Button>
             ))}
           </div>
+        </section>
+
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium text-neutral-600">Logo</h2>
+          <LogoUpload />
         </section>
 
         <section className="flex flex-col gap-2">

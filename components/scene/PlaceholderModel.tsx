@@ -24,8 +24,8 @@ function Tumbler({ color }: { color: string }) {
       </mesh>
 
       {/* Print area: an open sleeve sitting just outside the body */}
-      <mesh name="Label" position={[0, -0.25, 0]}>
-        <cylinderGeometry args={[0.3435, 0.3158, 0.6, 64, 1, true]} />
+      <mesh name="Label" position={[0, -0.2, 0]}>
+        <cylinderGeometry args={[0.3458, 0.3182, 0.6, 64, 1, true]} />
         <meshStandardMaterial color={color} roughness={0.6} />
       </mesh>
 

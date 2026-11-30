@@ -1,16 +1,43 @@
 'use client'
 
+import { Suspense, useCallback, useState } from 'react'
+import * as THREE from 'three'
 import { useGLTF } from '@react-three/drei'
 import { products, type ProductId } from '@/lib/products'
+import { useEditorStore } from '@/lib/store'
 import { PlaceholderModel } from './PlaceholderModel'
+import { PrintDesign } from './PrintDesign'
 
 type Props = { productId: ProductId; color: string }
 
-// Draws the product's .glb, or a placeholder if the config has no model yet.
+// Draws the product's .glb (or a placeholder if the config has no model yet)
+// and the user's design on its print area.
 export function ProductModel({ productId, color }: Props) {
-  const { model } = products[productId]
-  if (!model) return <PlaceholderModel productId={productId} color={color} />
-  return <GltfModel url={model} />
+  const { model, printArea, printType } = products[productId]
+  const logoUrl = useEditorStore((s) => s.logoUrl)
+  const [printMesh, setPrintMesh] = useState<THREE.Mesh | null>(null)
+
+  // Once the model is in the scene, find its print area mesh by name
+  const groupRef = useCallback(
+    (group: THREE.Group | null) => {
+      const found = group?.getObjectByName(printArea)
+      setPrintMesh(found instanceof THREE.Mesh ? found : null)
+    },
+    [printArea],
+  )
+
+  return (
+    <group ref={groupRef}>
+      {model ? <GltfModel url={model} /> : <PlaceholderModel productId={productId} color={color} />}
+
+      {printMesh && logoUrl && (
+        // Own Suspense, so the product stays visible while the image loads
+        <Suspense fallback={null}>
+          <PrintDesign mesh={printMesh} imageUrl={logoUrl} printType={printType} />
+        </Suspense>
+      )}
+    </group>
+  )
 }
 
 function GltfModel({ url }: { url: string }) {
