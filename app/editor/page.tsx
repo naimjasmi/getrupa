@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Scene } from '@/components/scene/Scene'
 import { ColorPicker } from '@/components/sidebar/ColorPicker'
+import { ExportButton } from '@/components/sidebar/ExportButton'
 import { LogoUpload } from '@/components/sidebar/LogoUpload'
 import { Button } from '@/components/ui/button'
 import { products, type ProductId } from '@/lib/products'
@@ -11,6 +12,7 @@ import { useEditorStore } from '@/lib/store'
 export default function EditorPage() {
   const productId = useEditorStore((s) => s.productId)
   const setProductId = useEditorStore((s) => s.setProductId)
+  const background = useEditorStore((s) => s.background)
 
   return (
     <main className="flex h-dvh flex-col md:flex-row">
@@ -43,9 +45,14 @@ export default function EditorPage() {
           <h2 className="text-sm font-medium text-neutral-600">Colour</h2>
           <ColorPicker />
         </section>
+
+        <section className="md:mt-auto">
+          <ExportButton />
+        </section>
       </aside>
 
-      <section className="relative flex-1 bg-neutral-100">
+      {/* Same background as the exported image, so what you see is what you get */}
+      <section className="relative flex-1" style={{ backgroundColor: background }}>
         <Scene />
       </section>
     </main>

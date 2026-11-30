@@ -5,6 +5,7 @@ import { Canvas } from '@react-three/fiber'
 import { ContactShadows, Environment, OrbitControls, PerspectiveCamera } from '@react-three/drei'
 import { products } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
+import { ExportHandle } from './ExportHandle'
 import { ProductModel } from './ProductModel'
 
 export function Scene() {
@@ -33,6 +34,7 @@ export function Scene() {
       </Suspense>
 
       <ContactShadows position={[0, -0.8, 0]} opacity={0.4} scale={4} blur={2.5} far={1.5} />
+      <ExportHandle />
     </Canvas>
   )
 }
