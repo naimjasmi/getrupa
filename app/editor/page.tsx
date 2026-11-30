@@ -1,6 +1,7 @@
 'use client'
 
 import { Scene } from '@/components/scene/Scene'
+import { ColorPicker } from '@/components/sidebar/ColorPicker'
 import { Button } from '@/components/ui/button'
 import { products, type ProductId } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
@@ -11,16 +12,26 @@ export default function EditorPage() {
 
   return (
     <main className="flex h-dvh flex-col md:flex-row">
-      <aside className="flex gap-2 border-b p-4 md:w-64 md:flex-col md:border-r md:border-b-0">
-        {(Object.keys(products) as ProductId[]).map((id) => (
-          <Button
-            key={id}
-            variant={id === productId ? 'default' : 'outline'}
-            onClick={() => setProductId(id)}
-          >
-            {products[id].name}
-          </Button>
-        ))}
+      <aside className="flex flex-col gap-6 border-b p-4 md:w-64 md:border-r md:border-b-0">
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium text-neutral-600">Product</h2>
+          <div className="flex gap-2 md:flex-col">
+            {(Object.keys(products) as ProductId[]).map((id) => (
+              <Button
+                key={id}
+                variant={id === productId ? 'default' : 'outline'}
+                onClick={() => setProductId(id)}
+              >
+                {products[id].name}
+              </Button>
+            ))}
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium text-neutral-600">Colour</h2>
+          <ColorPicker />
+        </section>
       </aside>
 
       <section className="relative flex-1 bg-neutral-100">
