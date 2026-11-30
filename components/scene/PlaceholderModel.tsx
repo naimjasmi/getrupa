@@ -14,18 +14,39 @@ export function PlaceholderModel({ productId, color }: Props) {
   return productId === 'tumbler' ? <Tumbler color={color} /> : <PhoneCase color={color} />
 }
 
+// The tumbler body tapers from radius 0.30 at the base (y = -0.85) to 0.36 at
+// the top (y = 0.45). This gives the radius at any height, so the body's three
+// sections line up exactly with no visible seams.
+const BODY_BOTTOM = -0.85
+const BODY_TOP = 0.45
+const bodyRadius = (y: number) => 0.3 + ((y - BODY_BOTTOM) / (BODY_TOP - BODY_BOTTOM)) * 0.06
+
+// One section of the body, from height y0 up to y1. Sections are open tubes:
+// a closed end at a joint would show as a thin line.
+function BodySection({ name, y0, y1, color }: {
+  name: string
+  y0: number
+  y1: number
+  color: string
+}) {
+  return (
+    <mesh name={name} position={[0, (y0 + y1) / 2, 0]} castShadow>
+      <cylinderGeometry args={[bodyRadius(y1), bodyRadius(y0), y1 - y0, 64, 1, true]} />
+      <meshStandardMaterial color={color} roughness={0.6} />
+    </mesh>
+  )
+}
+
 function Tumbler({ color }: { color: string }) {
   return (
     <group position={[0, 0.05, 0]}>
-      {/* Body: slightly tapered cylinder, radius 0.30 at the base, 0.36 at the top */}
-      <mesh name="Body" position={[0, -0.2, 0]} castShadow>
-        <cylinderGeometry args={[0.36, 0.3, 1.3, 64]} />
-        <meshStandardMaterial color={color} roughness={0.6} />
-      </mesh>
-
-      {/* Print area: an open sleeve sitting just outside the body */}
-      <mesh name="Label" position={[0, -0.2, 0]}>
-        <cylinderGeometry args={[0.3458, 0.3182, 0.6, 64, 1, true]} />
+      {/* Body in three stacked sections; the middle one is the print area */}
+      <BodySection name="BodyLower" y0={BODY_BOTTOM} y1={-0.5} color={color} />
+      <BodySection name="Label" y0={-0.5} y1={0.1} color={color} />
+      <BodySection name="BodyUpper" y0={0.1} y1={BODY_TOP} color={color} />
+      {/* Base (the top is covered by the lid) */}
+      <mesh name="Base" position={[0, BODY_BOTTOM, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[bodyRadius(BODY_BOTTOM), 64]} />
         <meshStandardMaterial color={color} roughness={0.6} />
       </mesh>
 

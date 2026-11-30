@@ -3,11 +3,11 @@
 import { Suspense, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { ContactShadows, Environment, OrbitControls, PerspectiveCamera } from '@react-three/drei'
+import { ContactShadows, OrbitControls, PerspectiveCamera } from '@react-three/drei'
 import { products } from '@/lib/products'
-import { lightingPresets } from '@/lib/scene-options'
 import { useEditorStore } from '@/lib/store'
 import { ExportHandle } from './ExportHandle'
+import { Lighting } from './Lighting'
 import { ProductModel } from './ProductModel'
 
 export function Scene() {
@@ -36,11 +36,10 @@ export function Scene() {
       />
 
       <Suspense fallback={null}>
-        {/* Lighting from an HDR photo; this is most of the realism.
-            While a new preset downloads, keep showing Studio lighting so the
-            product doesn't disappear. */}
-        <Suspense fallback={<Environment files={lightingPresets.studio.file} />}>
-          <Environment files={lightingPresets[lighting].file} />
+        {/* While a new lighting preset downloads, keep showing Studio
+            lighting so the product doesn't disappear. */}
+        <Suspense fallback={<Lighting preset="studio" />}>
+          <Lighting preset={lighting} />
         </Suspense>
         <Turntable>
           {/* `key` gives each product a fresh model (and fresh print-area lookup) */}
