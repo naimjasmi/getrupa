@@ -15,6 +15,7 @@ type Props = { productId: ProductId; color: string }
 export function ProductModel({ productId, color }: Props) {
   const { model, printArea, printType } = products[productId]
   const logoUrl = useEditorStore((s) => s.logoUrl)
+  const logoTransform = useEditorStore((s) => s.logoTransform)
   const [printMesh, setPrintMesh] = useState<THREE.Mesh | null>(null)
 
   // Once the model is in the scene, find its print area mesh by name
@@ -33,7 +34,12 @@ export function ProductModel({ productId, color }: Props) {
       {printMesh && logoUrl && (
         // Own Suspense, so the product stays visible while the image loads
         <Suspense fallback={null}>
-          <PrintDesign mesh={printMesh} imageUrl={logoUrl} printType={printType} />
+          <PrintDesign
+            mesh={printMesh}
+            imageUrl={logoUrl}
+            printType={printType}
+            transform={logoTransform}
+          />
         </Suspense>
       )}
     </group>

@@ -1,7 +1,8 @@
 'use client'
 
-import { Suspense } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Suspense, useRef, type ReactNode } from 'react'
+import * as THREE from 'three'
+import { Canvas, useFrame } from '@react-three/fiber'
 import { ContactShadows, Environment, OrbitControls, PerspectiveCamera } from '@react-three/drei'
 import { products } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
@@ -11,30 +12,52 @@ import { ProductModel } from './ProductModel'
 export function Scene() {
   const productId = useEditorStore((s) => s.productId)
   const productColor = useEditorStore((s) => s.productColor)
+  const viewResetCount = useEditorStore((s) => s.viewResetCount)
   const product = products[productId]
+  // Changing the key remounts the camera and controls, which puts them back
+  // at the product's starting position (on product change or "Reset view").
+  const viewKey = `${productId}-${viewResetCount}`
 
   return (
     <Canvas shadows dpr={[1, 2]} gl={{ preserveDrawingBuffer: true }}>
-      {/* `key` remounts the camera and controls when the product changes,
-          so each product starts from its own camera position. */}
-      <PerspectiveCamera key={`cam-${productId}`} makeDefault position={product.camera} fov={45} />
+      <PerspectiveCamera key={`cam-${viewKey}`} makeDefault position={product.camera} fov={45} />
       <OrbitControls
-        key={`ctl-${productId}`}
+        key={`ctl-${viewKey}`}
         makeDefault
         enablePan={false}
         minDistance={1.5}
         maxDistance={5}
+        // Keep the camera between slightly above and level with the product,
+        // so it can't flip underneath
+        minPolarAngle={Math.PI / 5}
+        maxPolarAngle={Math.PI / 2}
       />
 
       <Suspense fallback={null}>
         {/* Studio lighting from an HDR image; this is most of the realism. */}
         <Environment preset="studio" />
-        {/* `key` gives each product a fresh model (and fresh print-area lookup) */}
-        <ProductModel key={productId} productId={productId} color={productColor} />
+        <Turntable>
+          {/* `key` gives each product a fresh model (and fresh print-area lookup) */}
+          <ProductModel key={productId} productId={productId} color={productColor} />
+        </Turntable>
       </Suspense>
 
       <ContactShadows position={[0, -0.8, 0]} opacity={0.4} scale={4} blur={2.5} far={1.5} />
       <ExportHandle />
     </Canvas>
   )
+}
+
+// Turns the product to `productTurn` degrees, easing smoothly towards it
+function Turntable({ children }: { children: ReactNode }) {
+  const turn = useEditorStore((s) => s.productTurn)
+  const ref = useRef<THREE.Group>(null)
+
+  useFrame((_, delta) => {
+    if (!ref.current) return
+    const target = THREE.MathUtils.degToRad(turn)
+    ref.current.rotation.y = THREE.MathUtils.damp(ref.current.rotation.y, target, 8, delta)
+  })
+
+  return <group ref={ref}>{children}</group>
 }
