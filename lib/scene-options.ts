@@ -19,8 +19,7 @@ export type Background =
   | { type: 'solid'; color: string }
   | { type: 'gradient'; from: string; to: string } // top to bottom
   | { type: 'transparent' }
-  // The user's own photo (a blob: URL; the file is kept in IndexedDB). An
-  // empty url means it's still being restored.
+  // The user's own photo, as a blob: URL (it never leaves the device)
   | { type: 'photo'; url: string }
 
 export const solidBackgrounds = [

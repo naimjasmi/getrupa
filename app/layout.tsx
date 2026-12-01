@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
-import { SessionRestore } from "@/components/SessionRestore";
+import { RestorePreferences } from "@/components/RestorePreferences";
 import "./globals.css";
 
 // One family for everything. The `wdth` axis lets headlines use a wider cut
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${archivo.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <SessionRestore />
+        <RestorePreferences />
         {children}
       </body>
     </html>

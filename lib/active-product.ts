@@ -13,7 +13,7 @@ export function useActiveProduct(): ActiveProduct | null {
 
   return useMemo(() => {
     if (productId === 'custom') {
-      // No model yet, or its file is still being restored
+      // No model loaded yet
       if (!customModel?.url) return null
       return {
         isCustom: true,

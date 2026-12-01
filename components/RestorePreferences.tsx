@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect } from 'react'
-import { restoreSession, useEditorStore } from '@/lib/store'
+import { restorePreferences, useEditorStore } from '@/lib/store'
 
-// Brings back the user's last session (product, colour, logo, model...)
-// once the page has loaded. Renders nothing.
-export function SessionRestore() {
+// Brings back the remembered language once the page has loaded (the
+// design itself always starts fresh). Renders nothing.
+export function RestorePreferences() {
   useEffect(() => {
-    restoreSession()
+    restorePreferences()
   }, [])
 
   // Tell browsers and screen readers which language the page is in

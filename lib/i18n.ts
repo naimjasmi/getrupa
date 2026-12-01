@@ -62,7 +62,7 @@ const en = {
     },
     {
       q: 'Will my work be saved?',
-      a: 'Yes, on this device. Close the tab and come back later, and your product, logo and settings are still there.',
+      a: 'No. Every visit starts with a fresh design, and refreshing the page clears it. Download your photos before you leave.',
     },
   ],
   footerMeaning: 'Rupa means “appearance” in Malay.',
@@ -214,7 +214,7 @@ const ms: Dictionary = {
     },
     {
       q: 'Adakah kerja saya disimpan?',
-      a: 'Ya, dalam peranti ini. Tutup tab dan kembali kemudian, produk, logo dan tetapan anda masih ada.',
+      a: 'Tidak. Setiap lawatan bermula dengan reka bentuk baharu, dan memuat semula halaman akan memadamnya. Muat turun gambar anda sebelum keluar.',
     },
   ],
   footerMeaning: '“Rupa” bermaksud penampilan.',
