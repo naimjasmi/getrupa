@@ -3,8 +3,8 @@ import { useEditorStore, type Lang } from './store'
 export type { Lang }
 
 // Every piece of interface text, in English and Bahasa Melayu.
-// The Malay was written by a non-native speaker: have it checked before
-// launch. Product, size and lighting names are keyed by their ids in
+// The Malay is everyday Malaysian Malay, the way sellers talk (gambar,
+// casing, listing, tak), not formal textbook Malay. Product, size and lighting names are keyed by their ids in
 // lib/products.ts and lib/scene-options.ts.
 
 const en = {
@@ -168,70 +168,70 @@ const ms: Dictionary = {
   resetPosition: 'Set semula kedudukan',
   language: 'Bahasa',
 
-  heroTitle: 'Lihat produk anda sebelum ia dibuat',
+  heroTitle: 'Tengok rupa produk sebelum siap dibuat',
   heroBody:
-    'Letak logo anda pada tumbler atau sarung telefon, kemudian simpan gambarnya untuk senarai produk Shopee atau TikTok Shop anda. Tak perlu daftar, dan gambar anda kekal dalam peranti anda.',
+    'Letak logo anda pada tumbler atau casing telefon, lepas tu simpan gambarnya untuk listing Shopee atau TikTok Shop. Tak perlu daftar akaun, dan gambar anda tak keluar dari peranti anda.',
   makeMockup: 'Buat mockup',
-  tryYourLogo: 'Cuba logo anda',
+  tryYourLogo: 'Cuba dengan logo anda',
   changeLogo: 'Tukar logo',
   removeLogo: 'Buang logo',
-  pullToRefresh: 'Tarik untuk muat semula',
+  pullToRefresh: 'Tarik ke bawah untuk muat semula',
   releaseToRefresh: 'Lepaskan untuk muat semula',
-  refreshing: 'Memuat semula…',
+  refreshing: 'Sedang muat semula…',
   startOver: 'Mula semula',
-  startOverConfirm: 'Padam logo, teks, model dan tetapan anda?',
+  startOverConfirm: 'Padam semua logo, teks, model dan tetapan?',
   cancel: 'Batal',
   clear: 'Padam',
   madeWithRupa: 'Dibuat dengan Rupa',
   madeWithRupaBody:
-    'Pilih produk, tambah logo anda, pilih warna dan latar belakang, kemudian muat turun. Ini gambar sebenar dari editor, dengan logo contoh di tempat logo anda.',
+    'Pilih produk, masukkan logo, pilih warna dan latar, terus muat turun. Semua gambar di bawah memang dimuat turun terus dari editor, guna logo contoh.',
   showcase: {
     largeOffwhite: 'Putih gading, latar kelabu studio',
-    slimSage: 'Hijau sage, latar gradien pudina',
-    phoneCase: 'Cetakan penuh di belakang, pandangan serong',
-    kidsPhoto: 'Merah jambu lembut, atas foto anda sendiri',
-    largeNavy: 'Biru tua dengan logo dan nama kedai',
-    miniSand: 'Warna pasir, latar arang',
+    slimSage: 'Hijau sage, latar gradien hijau pudina',
+    phoneCase: 'Cetak penuh di belakang, dilihat dari sisi',
+    kidsPhoto: 'Merah jambu pudar, atas gambar sendiri',
+    largeNavy: 'Biru gelap, dengan logo dan nama kedai',
+    miniSand: 'Warna pasir, latar kelabu arang',
   },
   mockupAlt: 'mockup',
   questions: 'Soalan lazim',
   faqs: [
     {
-      q: 'Adakah Rupa percuma?',
-      a: 'Ya. Buat seberapa banyak mockup yang anda mahu dan muat turun secara percuma. Muat turun percuma ada tanda kecil “Made with Rupa” di sudut gambar.',
+      q: 'Rupa percuma ke?',
+      a: 'Ya. Buatlah seberapa banyak mockup yang anda nak, dan muat turun secara percuma. Gambar versi percuma ada tanda kecil “Made with Rupa” di penjuru.',
     },
     {
-      q: 'Adakah logo saya dimuat naik ke mana-mana?',
-      a: 'Tidak. Logo, foto dan model 3D anda kekal dalam pelayar, dalam peranti anda. Rupa tiada pelayan yang menerimanya.',
+      q: 'Logo saya dihantar ke mana-mana tak?',
+      a: 'Tidak. Logo, gambar dan model 3D anda kekal dalam browser, dalam peranti anda sendiri. Rupa tak ada server yang terima fail anda.',
     },
     {
-      q: 'Fail apa yang boleh saya guna?',
-      a: 'Logo dan foto: PNG, JPG atau WebP. PNG berlatar telus paling cantik pada produk. Anda juga boleh guna model 3D sendiri dalam fail .glb.',
+      q: 'Boleh guna fail apa?',
+      a: 'Untuk logo dan gambar: PNG, JPG atau WebP. PNG tanpa latar (transparent) paling cantik bila diletak pada produk. Model 3D sendiri pun boleh, dalam format .glb.',
     },
     {
-      q: 'Apakah saiz gambarnya?',
-      a: 'Segi empat sama (1:1) untuk Shopee, 4:5 untuk Instagram, atau 9:16 untuk TikTok, 2048 piksel pada sisi terpanjang. Cukup tajam untuk mana-mana senarai produk.',
+      q: 'Gambar yang dimuat turun saiz berapa?',
+      a: 'Segi empat sama (1:1) untuk Shopee, 4:5 untuk Instagram, atau 9:16 untuk TikTok. Sisi paling panjang 2048 piksel, cukup tajam untuk mana-mana listing.',
     },
     {
-      q: 'Adakah kerja saya disimpan?',
-      a: 'Tidak. Setiap lawatan bermula dengan reka bentuk baharu, dan memuat semula halaman akan memadamnya. Muat turun gambar anda sebelum keluar.',
+      q: 'Kerja saya akan disimpan tak?',
+      a: 'Tidak. Setiap kali dibuka, anda mula dengan reka bentuk baru, dan kalau muat semula halaman, semuanya akan hilang. Jadi muat turun gambar dulu sebelum keluar.',
     },
   ],
-  footerMeaning: '“Rupa” bermaksud penampilan.',
+  footerMeaning: '“Rupa”, sebab rupa produk itu yang orang nampak dulu.',
   openTheEditor: 'Buka editor',
 
-  products: { tumbler: 'Tumbler', phoneCase: 'Sarung telefon' },
+  products: { tumbler: 'Tumbler', phoneCase: 'Casing telefon' },
   variants: {
     'mini-200': 'Mini 200ml',
-    'kids-410': 'Kanak-kanak 410ml',
-    'slim-530': 'Langsing 530ml',
+    'kids-410': 'Kids 410ml',
+    'slim-530': 'Slim 530ml',
     'large-950': 'Besar 950ml',
-    standard: 'Biasa',
+    standard: 'Standard',
   },
   yourModel3d: 'Model 3D anda',
   sizeOf: (product: string) => `Saiz ${product.toLowerCase()}`,
-  modelNotGlb: 'Gunakan fail .glb. Kebanyakan aplikasi 3D, seperti Blender, boleh eksport fail ini.',
-  modelTooBig: (mb: number) => `Fail itu melebihi ${mb} MB. Cuba eksport dalam saiz lebih kecil.`,
+  modelNotGlb: 'Guna fail .glb. Kebanyakan aplikasi 3D, macam Blender, boleh export fail ni.',
+  modelTooBig: (mb: number) => `Fail tu lebih ${mb} MB. Cuba export dengan saiz lebih kecil.`,
 
   tabs: { product: 'Produk', design: 'Logo & teks', style: 'Gaya' },
   editorSettings: 'Tetapan editor',
@@ -247,46 +247,46 @@ const ms: Dictionary = {
   },
 
   uploadLogo: 'Muat naik logo',
-  logoFormats: 'PNG, JPG atau WebP. Kekal dalam peranti anda.',
-  logoWrongType: 'Gunakan imej PNG, JPG atau WebP.',
+  logoFormats: 'PNG, JPG atau WebP. Fail kekal dalam peranti anda.',
+  logoWrongType: 'Guna gambar PNG, JPG atau WebP.',
   yourLogo: 'Logo anda',
 
   slider: {
     around: 'Keliling',
-    upDown: 'Atas dan bawah',
+    upDown: 'Atas bawah',
     size: 'Saiz',
-    rotate: 'Putar',
-    leftRight: 'Kiri dan kanan',
-    zoom: 'Zum',
+    rotate: 'Pusing',
+    leftRight: 'Kiri kanan',
+    zoom: 'Zoom',
   },
 
   textPlaceholder: 'Nama kedai atau slogan',
   textAria: 'Teks pada produk',
-  textStyle: 'Gaya teks',
+  textStyle: 'Gaya tulisan',
   fonts: { bold: 'Tebal', serif: 'Serif', typewriter: 'Mesin taip' },
 
-  printArea: 'Kawasan cetakan',
-  noPrint: 'Tiada cetakan',
+  printArea: 'Bahagian cetakan',
+  noPrint: 'Tak dicetak',
   printAreaHint:
-    'Bahagian tempat logo anda diletak. Namakannya “Label” atau “Print” dalam aplikasi 3D anda dan ia akan dipilih secara automatik.',
-  printStyle: 'Gaya cetakan',
+    'Bahagian untuk letak logo. Kalau anda namakan bahagian tu “Label” atau “Print” dalam aplikasi 3D, Rupa akan pilih sendiri.',
+  printStyle: 'Cara cetak',
   printTypes: {
-    place: { label: 'Letak', hint: 'Logo yang boleh dialih dan diubah saiz, seperti pada baju' },
-    wrap: { label: 'Keliling', hint: 'Bergerak mengelilingi produk bulat, seperti tumbler' },
-    full: { label: 'Penuh', hint: 'Memenuhi seluruh kawasan cetakan, seperti belakang sarung' },
+    place: { label: 'Letak', hint: 'Logo boleh dialih dan dibesar kecilkan, macam pada baju' },
+    wrap: { label: 'Keliling', hint: 'Logo bergerak keliling produk bulat, macam tumbler' },
+    full: { label: 'Penuh', hint: 'Cetak penuh satu bahagian, macam belakang casing' },
   },
   printSide: 'Sisi cetakan',
   sides: { 0: 'Depan', 90: 'Kanan', 180: 'Belakang', 270: 'Kiri' },
   colourParts: 'Bahagian yang ikut warna',
-  openingModel: 'Membuka model anda…',
-  modelFailed: 'Fail ini tidak dapat dibuka sebagai model 3D. Cuba eksport semula sebagai .glb.',
+  openingModel: 'Sedang buka model anda…',
+  modelFailed: 'Fail ni tak boleh dibuka sebagai model 3D. Cuba export semula sebagai .glb.',
 
-  lighting: { studio: 'Studio', indoor: 'Dalam rumah', outdoor: 'Luar' },
-  backgroundTypes: { solid: 'Warna', gradient: 'Gradien', photo: 'Foto', transparent: 'Tiada' },
-  changePhoto: 'Tukar foto',
-  yourBackgroundPhoto: 'Foto latar belakang anda',
-  photoHint: 'Foto kedai, meja atau rak anda sesuai. Ia kekal dalam peranti anda.',
-  transparentHint: 'PNG tanpa latar belakang, jadi anda boleh letak produk pada mana-mana foto atau reka bentuk.',
+  lighting: { studio: 'Studio', indoor: 'Dalam rumah', outdoor: 'Luar rumah' },
+  backgroundTypes: { solid: 'Satu warna', gradient: 'Gradien', photo: 'Gambar', transparent: 'Tiada' },
+  changePhoto: 'Tukar gambar',
+  yourBackgroundPhoto: 'Gambar latar anda',
+  photoHint: 'Gambar kedai, meja atau rak memang sesuai. Gambar ni kekal dalam peranti anda.',
+  transparentHint: 'PNG tanpa latar, jadi anda boleh letak produk atas mana-mana gambar atau design.',
 
   views: { front: 'Depan', threeQuarter: '¾', side: 'Sisi', back: 'Belakang', top: 'Atas' },
   viewNames: { front: 'Depan', threeQuarter: 'Serong', side: 'Sisi', back: 'Belakang', top: 'Atas' },
@@ -297,10 +297,10 @@ const ms: Dictionary = {
   photoSize: 'Saiz gambar',
   downloadPng: 'Muat turun PNG',
   fourAngles: '4 sudut',
-  saving: 'Menyimpan…',
-  savesAngles: (names: string) => `Simpan ${names}`,
+  saving: 'Sedang simpan…',
+  savesAngles: (names: string) => `Simpan 4 gambar: ${names.toLowerCase()}`,
   sizeCaption: (w: number, h: number) => `${w} × ${h} px, dengan tanda kecil Rupa.`,
-  saveFailed: 'Gambar tidak dapat disimpan. Cuba lagi.',
+  saveFailed: 'Gambar tak dapat disimpan. Cuba lagi.',
 }
 
 export const dictionaries: Record<Lang, Dictionary> = { en, ms }
