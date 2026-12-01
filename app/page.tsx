@@ -20,6 +20,30 @@ const steps = [
   },
 ]
 
+// Answers to what sellers worry about before trying it
+const faqs = [
+  {
+    q: 'Is Rupa free?',
+    a: 'Yes. Make as many mockups as you like and download them for free. Free downloads have a small “Made with Rupa” mark in the corner.',
+  },
+  {
+    q: 'Is my logo uploaded anywhere?',
+    a: 'No. Your logo, photos and 3D models stay in your browser, on your device. Rupa doesn’t have a server that receives them.',
+  },
+  {
+    q: 'What files can I use?',
+    a: 'Logos and photos: PNG, JPG or WebP. A PNG with a transparent background looks best on products. You can also bring your own 3D model as a .glb file.',
+  },
+  {
+    q: 'What size are the photos?',
+    a: 'Square (1:1) for Shopee, 4:5 for Instagram, or 9:16 for TikTok, 2048 pixels on the long side. Sharp enough for any listing.',
+  },
+  {
+    q: 'Will my work be saved?',
+    a: 'Yes, on this device. Close the tab and come back later, and your product, logo and settings are still there.',
+  },
+]
+
 export default function Home() {
   return (
     <div className="min-h-dvh bg-night text-fog">
@@ -82,6 +106,27 @@ export default function Home() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-5 pb-16 md:pb-24">
+          <h2 className="text-2xl font-bold tracking-tight font-stretch-semi-expanded md:text-3xl">
+            Questions
+          </h2>
+          <div className="mt-8 max-w-2xl divide-y divide-fog/10 border-y border-fog/10">
+            {faqs.map((faq) => (
+              <details key={faq.q} className="group py-4">
+                <summary
+                  className={`flex cursor-pointer list-none items-center justify-between gap-4 rounded font-medium ${focusRing}`}
+                >
+                  {faq.q}
+                  <span aria-hidden className="text-fog/50 transition-transform group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-2 max-w-prose leading-relaxed text-fog/70">{faq.a}</p>
+              </details>
+            ))}
+          </div>
         </section>
       </main>
 
