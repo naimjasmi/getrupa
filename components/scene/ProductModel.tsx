@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useGLTF } from '@react-three/drei'
 import { getVariant, products, type Product, type ProductId } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
-import { powderCoatTexture } from './powderCoat'
+import { FINISH_STRENGTH, finishTexture, type Finish } from './surfaceFinish'
 import { PrintDesign } from './PrintDesign'
 
 type Props = {
@@ -42,7 +42,7 @@ export function ProductModel({ productId, variantId, color, sampleLogoUrl }: Pro
 
   return (
     <group ref={groupRef}>
-      <GltfModel url={model} color={color} colorParts={product.colorParts} />
+      <GltfModel url={model} color={color} colorParts={product.colorParts} finish={product.finish} />
 
       {printMesh && logoUrl && (
         // Own Suspense, so the product stays visible while the image loads
@@ -59,9 +59,9 @@ export function ProductModel({ productId, variantId, color, sampleLogoUrl }: Pro
   )
 }
 
-type GltfModelProps = { url: string; color: string; colorParts: string[] }
+type GltfModelProps = { url: string; color: string; colorParts: string[]; finish: Finish }
 
-function GltfModel({ url, color, colorParts }: GltfModelProps) {
+function GltfModel({ url, color, colorParts, finish }: GltfModelProps) {
   const { scene } = useGLTF(url)
 
   // useGLTF shares one loaded model between everyone who asks for it. Work on
@@ -72,15 +72,15 @@ function GltfModel({ url, color, colorParts }: GltfModelProps) {
       if (!(child instanceof THREE.Mesh)) return
       // Materials are shared too; give each mesh its own so colours don't leak
       child.material = child.material.clone()
-      // Fine powder-coat grain on the coloured body
+      // Surface texture (powder-coat grain, jersey knit) on the coloured body
       if (isColorPart(child, colorParts) && child.material instanceof THREE.MeshStandardMaterial) {
-        child.material.bumpMap = powderCoatTexture()
-        child.material.bumpScale = 0.6
+        child.material.bumpMap = finishTexture(finish)
+        child.material.bumpScale = FINISH_STRENGTH[finish]
       }
     })
     fitToStage(copy)
     return copy
-  }, [scene, colorParts])
+  }, [scene, colorParts, finish])
 
   // Recolour the body parts whenever the colour changes
   useLayoutEffect(() => {

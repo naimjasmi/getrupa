@@ -22,6 +22,8 @@ export type Product = {
   // Meshes whose names start with one of these take the colour picked in the
   // editor. Everything else (lids, straws, cameras) keeps its own colour.
   colorParts: string[]
+  // Surface texture on the coloured parts: powder-coat grain or jersey knit
+  finish: 'powder' | 'knit'
   camera: [number, number, number]
   // Sizes or models of this product, in the order they're listed
   variants: Record<string, Variant>
@@ -34,6 +36,7 @@ export const products = {
     printArea: 'Label',
     printType: 'wrap',
     colorParts: ['Body', 'Label'],
+    finish: 'powder',
     camera: [0, 0.5, 3],
     variants: {
       'mini-200': { name: 'Mini 200ml', shortName: '200ml', model: '/models/tumbler-mini-200.glb' },
@@ -48,6 +51,7 @@ export const products = {
     printArea: 'BackPanel',
     printType: 'full',
     colorParts: ['Case', 'BackPanel'],
+    finish: 'powder',
     camera: [0, 0, 2.5],
     variants: {
       standard: { name: 'Standard', shortName: 'Standard', model: '/models/phonecase.glb' },
@@ -59,6 +63,7 @@ export const products = {
     printArea: 'Front',
     printType: 'place',
     colorParts: ['Front', 'Body'],
+    finish: 'knit',
     camera: [0, 0.1, 3],
     variants: {
       'round-neck': { name: 'Round neck', shortName: 'Round neck', model: '/models/jersey-round-neck.glb' },

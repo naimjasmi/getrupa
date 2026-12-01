@@ -373,21 +373,21 @@ function phoneCase() {
 }
 
 // ---------------------------------------------------------------------------
-// Jersey: a short-sleeve round-neck jersey with soft volume, like fabric
-// filled out by a body. The front is the print area. The hem stands on y = 0,
-// the front faces +Z.
+// Jersey: a short-sleeve round-neck sports jersey with soft volume, like
+// fabric filled out by a body, with drape folds, raised seams and stitching.
+// The front is the print area. The hem stands on y = 0, the front faces +Z.
 
 // The right half of the outline, from the middle of the hem round to the
 // middle of the neckline. The left half is its mirror image.
 function jerseyRightHalf() {
   const path = new THREE.Path()
-  path.moveTo(0, 0)
-  path.lineTo(0.245, 0) // hem
-  path.quadraticCurveTo(0.258, 0, 0.258, 0.012)
-  path.lineTo(0.262, 0.44) // side seam up to the armpit
-  path.quadraticCurveTo(0.265, 0.47, 0.29, 0.462)
-  path.lineTo(0.385, 0.43) // underside of the sleeve
-  path.lineTo(0.425, 0.555) // sleeve cuff
+  path.moveTo(0, 0.006)
+  path.quadraticCurveTo(0.15, -0.004, 0.236, 0.004) // hem, curving up at the sides
+  path.quadraticCurveTo(0.25, 0.006, 0.25, 0.02)
+  path.quadraticCurveTo(0.244, 0.24, 0.262, 0.44) // side seam, tapering in at the waist
+  path.quadraticCurveTo(0.265, 0.47, 0.29, 0.462) // armpit
+  path.lineTo(0.38, 0.424) // underside of the sleeve
+  path.lineTo(0.422, 0.552) // sleeve cuff
   path.lineTo(0.215, 0.69) // top of the sleeve
   path.quadraticCurveTo(0.2, 0.7, 0.18, 0.705)
   path.lineTo(0.09, 0.73) // shoulder
@@ -415,35 +415,50 @@ function distanceToOutline(point, polygon) {
   return best
 }
 
+const smoothstep = (edge0, edge1, x) => {
+  const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1)
+  return t * t * (3 - 2 * t)
+}
+
 function jersey() {
   const outline = jerseyOutline()
   const edgeThickness = 0.006
   const puff = 0.05 // how far the fabric bulges out at its fullest
   const puffDistance = 0.1 // how far in from the edge it reaches full bulge
 
+  // How far the fabric sits out from the middle at (x, y), on one side.
+  // A rounded puff that meets the side wall at the edge, plus soft folds:
+  // drape running from each armpit towards the waist, and light creases
+  // across the waist. Folds fade out near the edge so it stays clean.
+  const heightAt = (x, y, depth) => {
+    const p = new THREE.Vector2(x, y)
+    const d = Math.min(distanceToOutline(p, outline) / puffDistance, 1)
+    const rounded = Math.sqrt(1 - (1 - d) ** 2)
+    let folds = 0
+    for (const side of [-1, 1]) {
+      // Diagonal drape from the armpit
+      const dx = x - side * 0.24
+      const dy = y - 0.44
+      const near = Math.exp(-(dx * dx + dy * dy) / (2 * 0.09 ** 2))
+      folds += 0.006 * near * Math.sin((dx * side * 0.6 - dy * 0.8) * 55)
+    }
+    folds += 0.0035 * (1 - smoothstep(0.08, 0.26, y)) * Math.sin(y * 70 + x * 9) // waist creases
+    return edgeThickness / 2 + (puff * rounded + folds * d) * depth
+  }
+
   // Fill the outline with triangles, then split them evenly into small,
   // well-shaped ones so the surface can curve smoothly
   const flat = new THREE.ShapeGeometry(new THREE.Shape(outline))
   flat.deleteAttribute('normal')
   flat.deleteAttribute('uv')
-  const fine = mergeVertices(new TessellateModifier(0.024, 12).modify(flat))
-  const base = fine.attributes.position
-
-  // Height of the bulge at each point: a quarter-circle profile from the
-  // edge (zero, meeting the side wall) to full puff further in
-  const bulge = []
-  for (let i = 0; i < base.count; i++) {
-    const p = new THREE.Vector2(base.getX(i), base.getY(i))
-    const d = Math.min(distanceToOutline(p, outline) / puffDistance, 1)
-    bulge.push(puff * Math.sqrt(1 - (1 - d) ** 2))
-  }
+  const fine = mergeVertices(new TessellateModifier(0.026, 12).modify(flat))
 
   const surface = (name, side, depth) => {
     const geometry = fine.clone()
     const position = geometry.attributes.position
     const uvs = []
     for (let i = 0; i < position.count; i++) {
-      position.setZ(i, side * (edgeThickness / 2 + bulge[i] * depth))
+      position.setZ(i, side * heightAt(position.getX(i), position.getY(i), depth))
       uvs.push(position.getX(i) / 0.86 + 0.5, position.getY(i) / 0.74)
     }
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
@@ -472,27 +487,77 @@ function jersey() {
   const edgeMaterial = fabricMaterial()
   edgeMaterial.side = THREE.DoubleSide
 
-  // Ribbed trims: round the neck and at both sleeve cuffs
-  const trim = (name, path) =>
-    mesh(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 64, 0.0055, 12), trimMaterial())
-  // The neckline: the last curve of the right half runs from the shoulder
-  // (0.09, 0.73) down to the centre (0, 0.665). Mirror it for the left side,
-  // then come back up the right, so the collar runs shoulder to shoulder.
-  const neckRight = jerseyRightHalf().slice(-11)
-  const neckPath = [
-    ...neckRight.map((p) => new THREE.Vector3(-p.x, p.y, 0)), // left shoulder to centre
-    ...neckRight.slice(0, -1).reverse().map((p) => new THREE.Vector3(p.x, p.y, 0)), // centre to right shoulder
+  // A line lying on the fabric surface (front or back), for seams and
+  // stitching. `points` are (x, y) pairs; the line follows the surface's
+  // curve and sits just proud of it.
+  const onSurface = (points, side, depth, lift) =>
+    new THREE.CatmullRomCurve3(
+      points.map(([x, y]) => new THREE.Vector3(x, y, side * (heightAt(x, y, depth) + lift))),
+    )
+  // Longer lines get more segments, so they still follow the folds
+  const line = (name, points, side, depth, radius, material) =>
+    mesh(
+      name,
+      new THREE.TubeGeometry(onSurface(points, side, depth, radius * 0.5), Math.max(12, points.length * 2), radius, 5),
+      material,
+    )
+
+  // Straight run of points between two (x, y) positions
+  const run = (from, to, steps = 16) =>
+    Array.from({ length: steps + 1 }, (_, i) => [
+      from[0] + ((to[0] - from[0]) * i) / steps,
+      from[1] + ((to[1] - from[1]) * i) / steps,
+    ])
+
+  // Raglan seams curve from beside the collar down to each armpit
+  const raglan = (s) => [[s * 0.078, 0.708], [s * 0.13, 0.62], [s * 0.2, 0.53], [s * 0.255, 0.468]]
+  // The cuff edge runs from (0.38, 0.424) to (0.422, 0.552); stitching sits
+  // a little way in from it, towards the shoulder
+  const cuffStitch = (s, inset) => run([s * (0.38 - inset), 0.424 + inset * 0.33], [s * (0.422 - inset), 0.552 + inset * 0.33])
+
+  const details = []
+  for (const [side, depth, name] of [[1, 1, 'Front'], [-1, 0.8, 'Back']]) {
+    for (const s of [-1, 1]) {
+      details.push(line(`BodySeamRaglan${name}`, raglan(s), side, depth, 0.0014, fabricMaterial()))
+      details.push(line(`BodyStitchCuff${name}`, cuffStitch(s, 0.016), side, depth, 0.0007, fabricMaterial()))
+      details.push(line(`BodyStitchCuff${name}`, cuffStitch(s, 0.021), side, depth, 0.0007, fabricMaterial()))
+    }
+    // Double-stitched hem
+    for (const y of [0.022, 0.029]) {
+      details.push(line(`BodyStitchHem${name}`, run([-0.235, y], [0.235, y], 40), side, depth, 0.0007, fabricMaterial()))
+    }
+  }
+
+  // Ribbed collar: a rounded rib on the edge of the neckline, plus a band
+  // just below it on the front and back
+  const neckRight = jerseyRightHalf().slice(-11) // shoulder (0.09, 0.73) to centre (0, 0.665)
+  const neckline = [
+    ...neckRight.map((p) => [-p.x, p.y]), // left shoulder to centre
+    ...neckRight.slice(0, -1).reverse().map((p) => [p.x, p.y]), // centre to right shoulder
   ]
-  const cuff = (side) => [new THREE.Vector3(side * 0.385, 0.43, 0), new THREE.Vector3(side * 0.405, 0.4925, 0), new THREE.Vector3(side * 0.425, 0.555, 0)]
+  const collarEdge = new THREE.CatmullRomCurve3(neckline.map(([x, y]) => new THREE.Vector3(x, y, 0)))
+  details.push(mesh('Collar', new THREE.TubeGeometry(collarEdge, 64, 0.0055, 12), trimMaterial()))
+  const collarBand = neckline.map(([x, y]) => {
+    // Push each point a little away from the neck opening (down and out)
+    const away = new THREE.Vector2(x, y - 0.75).normalize().multiplyScalar(-0.012)
+    return [x - away.x * 0.4, y + away.y]
+  })
+  for (const [side, depth] of [[1, 1], [-1, 0.8]]) {
+    details.push(line('CollarBand', collarBand, side, depth, 0.0035, trimMaterial()))
+  }
+
+  // Ribbed cuffs on the sleeve ends
+  for (const s of [-1, 1]) {
+    const cuff = new THREE.CatmullRomCurve3([new THREE.Vector3(s * 0.38, 0.424, 0), new THREE.Vector3(s * 0.401, 0.488, 0), new THREE.Vector3(s * 0.422, 0.552, 0)])
+    details.push(mesh('Cuff', new THREE.TubeGeometry(cuff, 16, 0.005, 10), trimMaterial()))
+  }
 
   const group = new THREE.Group()
   group.add(
     surface('Front', 1, 1),
     surface('BodyBack', -1, 0.8),
     mesh('BodyEdge', edgeGeometry, edgeMaterial),
-    trim('Collar', neckPath),
-    trim('CuffRight', cuff(1)),
-    trim('CuffLeft', cuff(-1)),
+    ...details,
   )
   return group
 }
