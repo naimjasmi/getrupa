@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { loadFile, saveFile } from './file-store'
 import { products, type PrintSide, type PrintType, type ProductId } from './products'
 import type { Background, LightingId } from './scene-options'
+import type { ExportRatio, ViewPreset } from './views'
 
 // Where the logo sits on the print area. All values are relative, so the same
 // settings work on any product size.
@@ -44,8 +45,11 @@ type EditorState = {
   lighting: LightingId
   // How far the product is turned on its turntable, in degrees
   productTurn: number
-  // Changing this number resets the camera to the product's starting view
-  viewResetCount: number
+  // The last camera angle asked for; `count` changes on every request, so
+  // asking for the same angle again still moves the camera back to it
+  viewRequest: { preset: ViewPreset; count: number }
+  // Shape of downloaded photos
+  exportRatio: ExportRatio
 
   setProductId: (id: ProductId | 'custom') => void
   setCustomModel: (file: File | null) => void
@@ -58,7 +62,8 @@ type EditorState = {
   setLighting: (lighting: LightingId) => void
   resetLogoTransform: () => void
   turnProduct: (degrees: number) => void
-  resetView: () => void
+  setView: (preset: ViewPreset) => void
+  setExportRatio: (ratio: ExportRatio) => void
 }
 
 export const useEditorStore = create<EditorState>()(
@@ -73,7 +78,8 @@ export const useEditorStore = create<EditorState>()(
       background: { type: 'solid', color: '#dde3ea' }, // the `sweep` brand colour
       lighting: 'studio',
       productTurn: 0,
-      viewResetCount: 0,
+      viewRequest: { preset: 'front', count: 0 },
+      exportRatio: '1:1',
 
       setProductId: (productId) =>
         set(
@@ -126,7 +132,9 @@ export const useEditorStore = create<EditorState>()(
       setBackground: (background) => set({ background }),
       setLighting: (lighting) => set({ lighting }),
       turnProduct: (degrees) => set((s) => ({ productTurn: s.productTurn + degrees })),
-      resetView: () => set((s) => ({ productTurn: 0, viewResetCount: s.viewResetCount + 1 })),
+      setView: (preset) =>
+        set((s) => ({ productTurn: 0, viewRequest: { preset, count: s.viewRequest.count + 1 } })),
+      setExportRatio: (exportRatio) => set({ exportRatio }),
     }),
     {
       // Settings are saved in localStorage; files go to IndexedDB (see
@@ -142,6 +150,7 @@ export const useEditorStore = create<EditorState>()(
         logoTransform: s.logoTransform,
         background: s.background,
         lighting: s.lighting,
+        exportRatio: s.exportRatio,
         // The file itself is in IndexedDB; its blob: URL only lives as long
         // as the page, so it's made again on restore
         customModel: s.customModel ? { ...s.customModel, url: '', error: null } : null,

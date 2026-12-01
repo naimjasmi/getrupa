@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { FrameGuide } from '@/components/scene/FrameGuide'
 import { Scene } from '@/components/scene/Scene'
 import { ViewControls } from '@/components/scene/ViewControls'
 import { BackgroundPicker } from '@/components/sidebar/BackgroundPicker'
@@ -30,6 +31,7 @@ export default function EditorPage() {
         style={backgroundStyle(background)}
       >
         <Scene />
+        <FrameGuide />
         <ViewControls />
         {/* Phone: home link in the corner of the 3D view */}
         <Link
