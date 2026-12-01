@@ -210,28 +210,12 @@ function hangingStrap(capRadius, lugY, capBottom) {
   return mesh('Strap', geometry, material)
 }
 
-// Kids cap: a low dome with a short, soft silicone spout on a wider base,
-// tipped back a little, and a small finger loop on the side for carrying
-function strawCap(capRadius, capHeight, y) {
+// Kids cap: a low domed cap with a small finger loop on the side for carrying
+function kidsCap(capRadius, capHeight, y) {
   const top = y + capHeight
-  const domeHeight = 0.006
-  const collarHeight = 0.004
-  const spoutRadius = 0.0075
-  const spoutLength = 0.008
-  const tilt = -0.3 // radians, leaning towards the back
-  const collarTop = top + domeHeight + collarHeight
   return [
     mesh('Cap', capShape(capRadius, capHeight, y), rubberMaterial()),
-    mesh('CapDome', lathe([...quarter(capRadius * 0.82, top - 0.001, 0, top + domeHeight)]), rubberMaterial()),
-    // Silicone base the spout grows out of
-    mesh('SpoutCollar', new THREE.CylinderGeometry(0.0105, 0.012, collarHeight + 0.002, 32), rubberMaterial(), {
-      position: [0, top + domeHeight + collarHeight / 2 - 0.001, 0],
-    }),
-    // A short rounded nub, so it reads as a drinking spout
-    mesh('Spout', new THREE.CapsuleGeometry(spoutRadius, spoutLength, 8, 32), rubberMaterial(), {
-      position: [0, collarTop + spoutLength / 2 + 0.002, Math.sin(tilt) * (spoutLength / 2 + 0.004)],
-      rotation: [tilt, 0, 0],
-    }),
+    mesh('CapDome', lathe([...quarter(capRadius * 0.82, top - 0.001, 0, top + 0.006)]), rubberMaterial()),
     mesh('CapLoop', new THREE.TorusGeometry(0.0065, 0.0025, 12, 32), rubberMaterial(), {
       position: [capRadius + 0.005, y + capHeight * 0.5, 0],
     }),
@@ -247,28 +231,145 @@ function bottle({ radius, wallHeight, neckRadius, shoulderHeight, capRadius, cap
 
 // ---------------------------------------------------------------------------
 // Phone case
+//
+// Built centred on the origin, then stood on y = 0. The back of the case
+// (the print side) faces +Z; the phone's screen faces -Z.
+
+const glassMaterial = (name, color, roughness = 0.08) =>
+  new THREE.MeshStandardMaterial({ name, color, roughness, metalness: 0.3 })
+const plainMaterial = (name, color, roughness = 0.5, metalness = 0) =>
+  new THREE.MeshStandardMaterial({ name, color, roughness, metalness })
+
+// A rounded rectangle, as a Shape (for solids) or a Path (for holes)
+function roundedRect(width, height, radius, { x = 0, y = 0, asHole = false } = {}) {
+  const path = asHole ? new THREE.Path() : new THREE.Shape()
+  const left = x - width / 2
+  const bottom = y - height / 2
+  path.moveTo(left + radius, bottom)
+  path.lineTo(left + width - radius, bottom)
+  path.quadraticCurveTo(left + width, bottom, left + width, bottom + radius)
+  path.lineTo(left + width, bottom + height - radius)
+  path.quadraticCurveTo(left + width, bottom + height, left + width - radius, bottom + height)
+  path.lineTo(left + radius, bottom + height)
+  path.quadraticCurveTo(left, bottom + height, left, bottom + height - radius)
+  path.lineTo(left, bottom + radius)
+  path.quadraticCurveTo(left, bottom, left + radius, bottom)
+  return path
+}
+
+// Extrude a shape into a solid `thickness` thick, centred on z = 0, with
+// softly rounded (bevelled) edges. `bevel` is how round the edges are.
+// `detail` sets how many points curves get: lower for small parts, to keep
+// the file small on phones.
+function softSlab(shape, thickness, bevel, detail = 12) {
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: thickness - bevel * 2,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: detail > 8 ? 3 : 2,
+    curveSegments: detail,
+  })
+  geometry.translate(0, 0, -(thickness - bevel * 2) / 2)
+  return geometry
+}
 
 function phoneCase() {
   const width = 0.075
-  const height = 0.155
-  const depth = 0.0095
+  const height = 0.1505
+  const depth = 0.0105
+  const corner = 0.011
+  const edge = 0.0018 // roundness of the case's edges
+  const back = depth / 2
+
+  // Camera opening, top left of the back (seen from behind)
+  const camera = { x: -width / 2 + 0.0225, y: height / 2 - 0.0225, size: 0.034, radius: 0.008 }
+
   const group = new THREE.Group()
-  group.add(
-    mesh('Case', new RoundedBoxGeometry(width, height, depth, 4, 0.006), bodyMaterial(), {
-      position: [0, height / 2, 0],
-    }),
-    // Print area: a flat panel just in front of the back of the case
-    mesh('BackPanel', new THREE.PlaneGeometry(width - 0.007, height - 0.008), bodyMaterial(), {
-      position: [0, height / 2, depth / 2 + 0.0002],
-    }),
-    mesh(
-      'CameraBump',
-      new RoundedBoxGeometry(0.026, 0.026, 0.003, 2, 0.005),
-      darkMaterial('Camera'),
-      { position: [-0.019, height / 2 + 0.056, depth / 2 + 0.0016] },
-    ),
+  const add = (...meshes) => meshes.forEach((m) => group.add(m))
+
+  // The case: one solid with rounded corners and edges. The bevel grows the
+  // outline outwards, so the shape is drawn that much smaller.
+  add(mesh('Case', softSlab(roundedRect(width - edge * 2, height - edge * 2, corner - edge), depth, edge), bodyMaterial()))
+
+  // Print area: the flat back, inside the rounded edge, with the camera
+  // opening left out so a design never covers the lenses
+  const panel = roundedRect(width - 0.008, height - 0.008, corner - 0.003)
+  panel.holes.push(roundedRect(camera.size + 0.006, camera.size + 0.006, camera.radius + 0.002, { ...camera, asHole: true }))
+  add(mesh('BackPanel', new THREE.ShapeGeometry(panel, 16), bodyMaterial(), { position: [0, 0, back + 0.0002] }))
+
+  // Raised lip around the camera opening (same colour as the case)
+  const lip = roundedRect(camera.size + 0.006, camera.size + 0.006, camera.radius + 0.002, camera)
+  lip.holes.push(roundedRect(camera.size, camera.size, camera.radius, { ...camera, asHole: true }))
+  add(mesh('CaseCameraLip', softSlab(lip, 0.0016, 0.0004, 5), bodyMaterial(), { position: [0, 0, back + 0.0008] }))
+
+  // The phone's camera island, seen through the opening: frosted glass
+  // with three lenses and a flash
+  add(
+    mesh('PhoneCameraIsland', softSlab(roundedRect(camera.size - 0.002, camera.size - 0.002, camera.radius - 0.001, camera), 0.0012, 0.0003, 5),
+      glassMaterial('FrostedGlass', '#3a3d44', 0.35), { position: [0, 0, back + 0.0004] }),
   )
-  return group
+  const lensSpots = [[-0.0078, 0.0078], [-0.0078, -0.0078], [0.0078, 0]]
+  for (const [i, [dx, dy]] of lensSpots.entries()) {
+    const x = camera.x + dx
+    const y = camera.y + dy
+    add(
+      mesh(`LensRing${i + 1}`, new THREE.CylinderGeometry(0.0062, 0.0062, 0.0022, 32), plainMaterial('LensRing', '#8e939a', 0.25, 1), {
+        position: [x, y, back + 0.0018], rotation: [Math.PI / 2, 0, 0],
+      }),
+      mesh(`Lens${i + 1}`, new THREE.CylinderGeometry(0.0048, 0.0048, 0.0024, 32), glassMaterial('LensGlass', '#07090d', 0.04), {
+        position: [x, y, back + 0.0019], rotation: [Math.PI / 2, 0, 0],
+      }),
+      mesh(`LensCore${i + 1}`, new THREE.CylinderGeometry(0.0022, 0.0022, 0.0025, 32), glassMaterial('LensCore', '#1b2130', 0.02), {
+        position: [x, y, back + 0.0019], rotation: [Math.PI / 2, 0, 0],
+      }),
+    )
+  }
+  add(
+    mesh('Flash', new THREE.CylinderGeometry(0.0022, 0.0022, 0.0014, 32), plainMaterial('Flash', '#efe8d4', 0.3), {
+      position: [camera.x + 0.0082, camera.y + 0.0105, back + 0.0012], rotation: [Math.PI / 2, 0, 0],
+    }),
+    mesh('Mic', new THREE.CylinderGeometry(0.0007, 0.0007, 0.0014, 16), plainMaterial('Mic', '#0c0c0c'), {
+      position: [camera.x + 0.0082, camera.y - 0.0105, back + 0.0012], rotation: [Math.PI / 2, 0, 0],
+    }),
+  )
+
+  // The phone's screen, seen from the front inside the case's lip
+  const screen = mesh('PhoneScreen', new THREE.ShapeGeometry(roundedRect(width - 0.006, height - 0.006, corner - 0.003), 16),
+    glassMaterial('Screen', '#050608', 0.05), { position: [0, 0, -back - 0.0002], rotation: [0, Math.PI, 0] })
+  add(screen)
+
+  // Raised button covers on the sides (same colour as the case)
+  const button = (name, side, y, length) =>
+    mesh(name, new RoundedBoxGeometry(0.0022, length, 0.0045, 1, 0.0009), bodyMaterial(), {
+      position: [side * (width / 2 + 0.0003), y, 0],
+    })
+  add(
+    button('CaseButtonPower', 1, 0.03, 0.02),
+    button('CaseButtonAction', -1, 0.052, 0.008),
+    button('CaseButtonVolumeUp', -1, 0.036, 0.013),
+    button('CaseButtonVolumeDown', -1, 0.019, 0.013),
+  )
+
+  // Bottom: charging port opening and speaker holes
+  const dark = () => plainMaterial('Opening', '#0d0d0d', 0.8)
+  add(
+    mesh('Port', new RoundedBoxGeometry(0.012, 0.002, 0.0042, 1, 0.0012), dark(), { position: [0, -height / 2 + 0.0007, 0] }),
+  )
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      add(
+        mesh('SpeakerHole', new THREE.CylinderGeometry(0.0007, 0.0007, 0.002, 12), dark(), {
+          position: [side * (0.0105 + i * 0.0026), -height / 2 + 0.0007, 0],
+        }),
+      )
+    }
+  }
+
+  group.position.y = height / 2 // stand it on y = 0
+  const wrapper = new THREE.Group()
+  wrapper.add(group)
+  return wrapper
 }
 
 // ---------------------------------------------------------------------------
@@ -281,7 +382,7 @@ const models = {
   }),
   'tumbler-kids-410.glb': bottle({
     radius: 0.037, wallHeight: 0.13, neckRadius: 0.034, shoulderHeight: 0.01,
-    capRadius: 0.036, capHeight: 0.024, cap: strawCap, label: [0.15, 0.85],
+    capRadius: 0.036, capHeight: 0.024, cap: kidsCap, label: [0.15, 0.85],
   }),
   'tumbler-slim-530.glb': bottle({
     radius: 0.037, wallHeight: 0.185, neckRadius: 0.034, shoulderHeight: 0.012,
