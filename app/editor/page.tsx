@@ -9,8 +9,7 @@ import { ExportButton } from '@/components/sidebar/ExportButton'
 import { LogoPosition } from '@/components/sidebar/LogoPosition'
 import { LightingPicker } from '@/components/sidebar/LightingPicker'
 import { LogoUpload } from '@/components/sidebar/LogoUpload'
-import { Button } from '@/components/ui/button'
-import { products, type ProductId } from '@/lib/products'
+import { ProductPicker } from '@/components/sidebar/ProductPicker'
 import { backgroundStyle } from '@/lib/scene-options'
 import { useEditorStore } from '@/lib/store'
 
@@ -18,8 +17,6 @@ import { useEditorStore } from '@/lib/store'
 // Phone: 3D view on top, controls underneath in their own scrolling panel.
 // Desktop: controls in a sidebar on the left, 3D view fills the rest.
 export default function EditorPage() {
-  const productId = useEditorStore((s) => s.productId)
-  const setProductId = useEditorStore((s) => s.setProductId)
   const background = useEditorStore((s) => s.background)
   const hasLogo = useEditorStore((s) => s.logoUrl !== null)
 
@@ -54,17 +51,7 @@ export default function EditorPage() {
 
           <section className="flex flex-col gap-2">
             <h2 className="text-sm font-medium text-neutral-600">Product</h2>
-            <div className="flex gap-2 md:flex-col">
-              {(Object.keys(products) as ProductId[]).map((id) => (
-                <Button
-                  key={id}
-                  variant={id === productId ? 'default' : 'outline'}
-                  onClick={() => setProductId(id)}
-                >
-                  {products[id].name}
-                </Button>
-              ))}
-            </div>
+            <ProductPicker />
           </section>
 
           <section className="flex flex-col gap-2">

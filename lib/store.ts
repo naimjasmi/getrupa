@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { ProductId } from './products'
+import { products, type ProductId } from './products'
 import type { Background, LightingId } from './scene-options'
 
 // Where the logo sits on the print area. All values are relative, so the same
@@ -15,6 +15,8 @@ export const DEFAULT_LOGO_TRANSFORM: LogoTransform = { x: 0, y: 0, scale: 1, rot
 
 type EditorState = {
   productId: ProductId
+  // Which size or model of the product, a key of its `variants` in products.ts
+  variantId: string
   productColor: string
   // A blob: URL pointing at the uploaded file. The image itself never
   // leaves the user's device.
@@ -29,6 +31,7 @@ type EditorState = {
   viewResetCount: number
 
   setProductId: (id: ProductId) => void
+  setVariantId: (id: string) => void
   setProductColor: (color: string) => void
   setLogo: (file: File | null) => void
   setLogoTransform: (changes: Partial<LogoTransform>) => void
@@ -41,6 +44,7 @@ type EditorState = {
 
 export const useEditorStore = create<EditorState>()((set, get) => ({
   productId: 'tumbler',
+  variantId: products.tumbler.defaultVariant,
   productColor: '#e8e4dc',
   logoUrl: null,
   logoTransform: DEFAULT_LOGO_TRANSFORM,
@@ -49,7 +53,9 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
   productTurn: 0,
   viewResetCount: 0,
 
-  setProductId: (productId) => set({ productId, productTurn: 0 }),
+  setProductId: (productId) =>
+    set({ productId, variantId: products[productId].defaultVariant, productTurn: 0 }),
+  setVariantId: (variantId) => set({ variantId, productTurn: 0 }),
   setProductColor: (productColor) => set({ productColor }),
   setLogo: (file) => {
     // Free the memory held by the previous upload

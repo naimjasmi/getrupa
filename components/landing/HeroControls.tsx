@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import { ImageUp } from 'lucide-react'
 import { ColorPicker } from '@/components/sidebar/ColorPicker'
-import { products, type ProductId } from '@/lib/products'
+import { productIds, products, type Product } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
 
@@ -13,7 +13,11 @@ const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp']
 // drop in your own logo. Everything is kept for the editor.
 export function HeroControls() {
   const productId = useEditorStore((s) => s.productId)
+  const variantId = useEditorStore((s) => s.variantId)
   const setProductId = useEditorStore((s) => s.setProductId)
+  const setVariantId = useEditorStore((s) => s.setVariantId)
+  const product: Product = products[productId]
+  const variants = Object.entries(product.variants)
   const hasLogo = useEditorStore((s) => s.logoUrl !== null)
   const setLogo = useEditorStore((s) => s.setLogo)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -21,7 +25,7 @@ export function HeroControls() {
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-fog/10 bg-night/70 p-2 text-fog backdrop-blur">
       <div role="group" aria-label="Product" className="flex rounded-xl bg-fog/5 p-1">
-        {(Object.keys(products) as ProductId[]).map((id) => (
+        {productIds.map((id) => (
           <button
             key={id}
             type="button"
@@ -36,6 +40,26 @@ export function HeroControls() {
           </button>
         ))}
       </div>
+
+      {variants.length > 1 && (
+        <div role="group" aria-label={`${product.name} size`} className="flex gap-1">
+          {variants.map(([id, variant]) => (
+            <button
+              key={id}
+              type="button"
+              title={variant.name}
+              aria-pressed={id === variantId}
+              onClick={() => setVariantId(id)}
+              className={cn(
+                'h-8 rounded-lg px-2.5 text-sm text-fog/70 tabular-nums transition-colors hover:text-fog',
+                id === variantId && 'bg-fog/15 text-fog',
+              )}
+            >
+              {variant.shortName}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="px-1">
         <ColorPicker />

@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 
 export function ExportButton() {
   const productId = useEditorStore((s) => s.productId)
+  const variantId = useEditorStore((s) => s.variantId)
   const background = useEditorStore((s) => s.background)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -18,7 +19,7 @@ export function ExportButton() {
     try {
       const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')
       await exportPng({
-        fileName: `rupa-${productId}-${stamp}.png`,
+        fileName: `rupa-${productId}-${variantId}-${stamp}.png`,
         background,
         watermark: true,
       })

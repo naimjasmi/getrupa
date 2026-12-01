@@ -6,7 +6,7 @@ import { ContactShadows, OrbitControls } from '@react-three/drei'
 import type { ProductId } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
 import { Lighting } from '@/components/scene/Lighting'
-import { ProductModel } from '@/components/scene/ProductModel'
+import { FLOOR_Y, ProductModel } from '@/components/scene/ProductModel'
 
 // What the product wears until the visitor tries their own logo: a badge for
 // the tumbler, a full back-panel print for the phone case (fictional brand)
@@ -20,6 +20,7 @@ const SAMPLE_DESIGNS: Record<ProductId, string> = {
 // The canvas is transparent, so the giant RUPA type behind it shows through.
 export default function HeroScene() {
   const productId = useEditorStore((s) => s.productId)
+  const variantId = useEditorStore((s) => s.variantId)
   const productColor = useEditorStore((s) => s.productColor)
   // Respect the "reduce motion" setting: no auto-rotation, dragging still works
   const [reduceMotion] = useState(
@@ -39,13 +40,14 @@ export default function HeroScene() {
       <Suspense fallback={null}>
         <Lighting preset="studio" />
         <ProductModel
-          key={productId}
+          key={`${productId}-${variantId}`}
           productId={productId}
+          variantId={variantId}
           color={productColor}
           sampleLogoUrl={SAMPLE_DESIGNS[productId]}
         />
       </Suspense>
-      <ContactShadows position={[0, -0.8, 0]} opacity={0.35} scale={4} blur={2.5} far={1.5} />
+      <ContactShadows position={[0, FLOOR_Y, 0]} opacity={0.35} scale={4} blur={2.5} far={1.5} />
     </Canvas>
   )
 }

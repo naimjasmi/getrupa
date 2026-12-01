@@ -8,17 +8,18 @@ import { products } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
 import { ExportHandle } from './ExportHandle'
 import { Lighting } from './Lighting'
-import { ProductModel } from './ProductModel'
+import { FLOOR_Y, ProductModel } from './ProductModel'
 
 export function Scene() {
   const productId = useEditorStore((s) => s.productId)
+  const variantId = useEditorStore((s) => s.variantId)
   const productColor = useEditorStore((s) => s.productColor)
   const viewResetCount = useEditorStore((s) => s.viewResetCount)
   const lighting = useEditorStore((s) => s.lighting)
   const product = products[productId]
   // Changing the key remounts the camera and controls, which puts them back
   // at the product's starting position (on product change or "Reset view").
-  const viewKey = `${productId}-${viewResetCount}`
+  const viewKey = `${productId}-${variantId}-${viewResetCount}`
 
   return (
     <Canvas shadows dpr={[1, 2]} gl={{ preserveDrawingBuffer: true }}>
@@ -43,11 +44,16 @@ export function Scene() {
         </Suspense>
         <Turntable>
           {/* `key` gives each product a fresh model (and fresh print-area lookup) */}
-          <ProductModel key={productId} productId={productId} color={productColor} />
+          <ProductModel
+            key={`${productId}-${variantId}`}
+            productId={productId}
+            variantId={variantId}
+            color={productColor}
+          />
         </Turntable>
       </Suspense>
 
-      <ContactShadows position={[0, -0.8, 0]} opacity={0.4} scale={4} blur={2.5} far={1.5} />
+      <ContactShadows position={[0, FLOOR_Y, 0]} opacity={0.4} scale={4} blur={2.5} far={1.5} />
       <ExportHandle />
     </Canvas>
   )

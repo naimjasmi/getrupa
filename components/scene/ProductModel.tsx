@@ -1,24 +1,30 @@
 'use client'
 
-import { Suspense, useCallback, useState } from 'react'
+import { Suspense, useCallback, useLayoutEffect, useMemo, useState } from 'react'
 import * as THREE from 'three'
 import { useGLTF } from '@react-three/drei'
-import { products, type ProductId } from '@/lib/products'
+import { getVariant, products, type Product, type ProductId } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
-import { PlaceholderModel } from './PlaceholderModel'
 import { PrintDesign } from './PrintDesign'
 
 type Props = {
   productId: ProductId
+  variantId: string
   color: string
   // Shown when the user hasn't uploaded a logo yet (used on the landing page)
   sampleLogoUrl?: string
 }
 
-// Draws the product's .glb (or a placeholder if the config has no model yet)
-// and the user's design on its print area.
-export function ProductModel({ productId, color, sampleLogoUrl }: Props) {
-  const { model, printArea, printType } = products[productId]
+// Every model is scaled to this height and stood on the floor at FLOOR_Y,
+// whatever size it was made at. One product fills the frame the same way,
+// and the floor shadow always sits under it.
+const STAGE_HEIGHT = 1.6
+export const FLOOR_Y = -0.8
+
+// Draws the product's .glb model and the user's design on its print area.
+export function ProductModel({ productId, variantId, color, sampleLogoUrl }: Props) {
+  const product: Product = products[productId]
+  const { model } = getVariant(productId, variantId)
   const logoUrl = useEditorStore((s) => s.logoUrl) ?? sampleLogoUrl
   const logoTransform = useEditorStore((s) => s.logoTransform)
   const [printMesh, setPrintMesh] = useState<THREE.Mesh | null>(null)
@@ -26,15 +32,15 @@ export function ProductModel({ productId, color, sampleLogoUrl }: Props) {
   // Once the model is in the scene, find its print area mesh by name
   const groupRef = useCallback(
     (group: THREE.Group | null) => {
-      const found = group?.getObjectByName(printArea)
+      const found = group?.getObjectByName(product.printArea)
       setPrintMesh(found instanceof THREE.Mesh ? found : null)
     },
-    [printArea],
+    [product.printArea],
   )
 
   return (
     <group ref={groupRef}>
-      {model ? <GltfModel url={model} /> : <PlaceholderModel productId={productId} color={color} />}
+      <GltfModel url={model} color={color} colorParts={product.colorParts} />
 
       {printMesh && logoUrl && (
         // Own Suspense, so the product stays visible while the image loads
@@ -42,7 +48,7 @@ export function ProductModel({ productId, color, sampleLogoUrl }: Props) {
           <PrintDesign
             mesh={printMesh}
             imageUrl={logoUrl}
-            printType={printType}
+            printType={product.printType}
             transform={logoTransform}
           />
         </Suspense>
@@ -51,7 +57,45 @@ export function ProductModel({ productId, color, sampleLogoUrl }: Props) {
   )
 }
 
-function GltfModel({ url }: { url: string }) {
+type GltfModelProps = { url: string; color: string; colorParts: string[] }
+
+function GltfModel({ url, color, colorParts }: GltfModelProps) {
   const { scene } = useGLTF(url)
-  return <primitive object={scene} />
+
+  // useGLTF shares one loaded model between everyone who asks for it. Work on
+  // a copy, so the editor and landing page can each show and colour their own.
+  const model = useMemo(() => {
+    const copy = scene.clone(true)
+    copy.traverse((child) => {
+      // Materials are shared too; give each mesh its own so colours don't leak
+      if (child instanceof THREE.Mesh) child.material = child.material.clone()
+    })
+    fitToStage(copy)
+    return copy
+  }, [scene])
+
+  // Recolour the body parts whenever the colour changes
+  useLayoutEffect(() => {
+    model.traverse((child) => {
+      if (
+        child instanceof THREE.Mesh &&
+        colorParts.some((part) => child.name.startsWith(part)) &&
+        child.material instanceof THREE.MeshStandardMaterial
+      ) {
+        child.material.color.set(color)
+      }
+    })
+  }, [model, color, colorParts])
+
+  return <primitive object={model} />
+}
+
+// Scale the model to STAGE_HEIGHT, centre it, and stand it on the floor
+function fitToStage(object: THREE.Object3D) {
+  const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3())
+  object.scale.setScalar(STAGE_HEIGHT / size.y)
+  object.updateMatrixWorld(true)
+  const box = new THREE.Box3().setFromObject(object)
+  const centre = box.getCenter(new THREE.Vector3())
+  object.position.set(-centre.x, FLOOR_Y - box.min.y, -centre.z)
 }
