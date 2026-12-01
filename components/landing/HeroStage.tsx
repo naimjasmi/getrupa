@@ -12,7 +12,7 @@ export function HeroStage() {
     <div className="absolute inset-0">
       <p
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-[18%] text-center text-[clamp(6rem,min(27vw,36svh),26rem)] leading-none font-extrabold tracking-[-0.04em] text-brand select-none font-stretch-expanded md:top-[12%]"
+        className="pointer-events-none absolute inset-x-0 top-[18%] text-center text-[clamp(6rem,min(27vw,36svh),26rem)] leading-none font-extrabold tracking-[-0.04em] text-cream select-none font-stretch-expanded md:top-[12%]"
       >
         RUPA
       </p>

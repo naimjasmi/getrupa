@@ -3,7 +3,7 @@ import { HeroControls } from '@/components/landing/HeroControls'
 import { HeroStage } from '@/components/landing/HeroStage'
 
 const focusRing =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream'
 
 const steps = [
   {
@@ -22,11 +22,11 @@ const steps = [
 
 export default function Home() {
   return (
-    <div className="min-h-dvh bg-paper text-ink">
+    <div className="min-h-dvh bg-night text-fog">
       <main>
         {/* Hero: a full-screen studio backdrop, giant type, and the product in
             front of it that visitors can change right here */}
-        <section className="relative overflow-hidden bg-sweep md:h-[100svh] md:min-h-[700px]">
+        <section className="relative overflow-hidden md:h-[100svh] md:min-h-[700px]">
           <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-5 md:px-10">
             <Link
               href="/"
@@ -36,7 +36,7 @@ export default function Home() {
             </Link>
             <Link
               href="/editor"
-              className={`rounded-lg border border-ink/15 bg-white/60 px-3 py-1.5 text-sm font-medium backdrop-blur transition-colors hover:bg-white ${focusRing}`}
+              className={`rounded-lg border border-fog/15 bg-fog/5 px-3 py-1.5 text-sm font-medium backdrop-blur transition-colors hover:bg-fog/10 ${focusRing}`}
             >
               Open editor
             </Link>
@@ -51,13 +51,13 @@ export default function Home() {
               <h1 className="text-3xl leading-tight font-medium tracking-tight text-balance md:text-[2.5rem]">
                 See your product before it’s made
               </h1>
-              <p className="mt-3 leading-relaxed text-ink/75">
+              <p className="mt-3 leading-relaxed text-fog/70">
                 Put your logo on a tumbler or phone case and save a photo for your Shopee or TikTok
                 Shop listing. No sign-up, and your images stay on your device.
               </p>
               <Link
                 href="/editor"
-                className={`mt-6 inline-flex rounded-xl bg-brand px-5 py-3 font-semibold text-white transition-colors hover:bg-brand/90 ${focusRing}`}
+                className={`mt-6 inline-flex rounded-xl bg-cream px-5 py-3 font-semibold text-night transition-colors hover:bg-cream/90 ${focusRing}`}
               >
                 Make a mockup
               </Link>
@@ -73,19 +73,19 @@ export default function Home() {
           </h2>
           <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
             {steps.map((step, i) => (
-              <li key={step.title} className="border-t border-ink/15 pt-5">
-                <span className="text-4xl font-bold text-ink/25 font-stretch-semi-expanded">
+              <li key={step.title} className="border-t border-fog/15 pt-5">
+                <span className="text-4xl font-bold text-fog/25 font-stretch-semi-expanded">
                   {i + 1}
                 </span>
                 <h3 className="mt-3 text-lg font-semibold">{step.title}</h3>
-                <p className="mt-1 max-w-xs leading-relaxed text-ink/75">{step.text}</p>
+                <p className="mt-1 max-w-xs leading-relaxed text-fog/70">{step.text}</p>
               </li>
             ))}
           </ol>
         </section>
       </main>
 
-      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-ink/10 px-5 py-8 text-sm text-ink/70">
+      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-fog/10 px-5 py-8 text-sm text-fog/60">
         <p>Rupa means “appearance” in Malay.</p>
         <Link href="/editor" className={`rounded underline-offset-4 hover:underline ${focusRing}`}>
           Open the editor

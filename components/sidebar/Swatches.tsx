@@ -31,8 +31,8 @@ export function Swatches({ swatches, selectedId, onSelect, custom }: Props) {
           aria-pressed={swatch.id === selectedId}
           onClick={() => onSelect(swatch.id)}
           className={cn(
-            'size-8 rounded-full border border-black/15 outline-offset-2',
-            swatch.id === selectedId && 'outline-2 outline-neutral-900',
+            'size-8 rounded-full border border-current/20 outline-offset-2',
+            swatch.id === selectedId && 'outline-2 outline-current',
           )}
           style={{ background: swatch.background }}
         />
@@ -42,8 +42,8 @@ export function Swatches({ swatches, selectedId, onSelect, custom }: Props) {
         <label
           title="Custom colour"
           className={cn(
-            'relative size-8 cursor-pointer overflow-hidden rounded-full border border-black/15 outline-offset-2',
-            isCustom && 'outline-2 outline-neutral-900',
+            'relative size-8 cursor-pointer overflow-hidden rounded-full border border-current/20 outline-offset-2',
+            isCustom && 'outline-2 outline-current',
           )}
           style={{
             background: isCustom

@@ -19,8 +19,8 @@ export function HeroControls() {
   const inputRef = useRef<HTMLInputElement>(null)
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-ink/10 bg-white/80 p-2 backdrop-blur">
-      <div role="group" aria-label="Product" className="flex rounded-xl bg-ink/5 p-1">
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-fog/10 bg-night/70 p-2 text-fog backdrop-blur">
+      <div role="group" aria-label="Product" className="flex rounded-xl bg-fog/5 p-1">
         {(Object.keys(products) as ProductId[]).map((id) => (
           <button
             key={id}
@@ -28,8 +28,8 @@ export function HeroControls() {
             aria-pressed={id === productId}
             onClick={() => setProductId(id)}
             className={cn(
-              'h-8 rounded-lg px-3 text-sm font-medium text-ink/70 transition-colors hover:text-ink',
-              id === productId && 'bg-white text-ink shadow-sm',
+              'h-8 rounded-lg px-3 text-sm font-medium text-fog/70 transition-colors hover:text-fog',
+              id === productId && 'bg-fog text-night hover:text-night',
             )}
           >
             {products[id].name}
@@ -44,9 +44,9 @@ export function HeroControls() {
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="inline-flex h-10 items-center gap-2 rounded-xl border border-ink/15 bg-white px-3 text-sm font-medium transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="inline-flex h-10 items-center gap-2 rounded-xl border border-fog/15 bg-fog/5 px-3 text-sm font-medium transition-colors hover:bg-fog/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
       >
-        <ImageUp className="size-4 text-ink/60" aria-hidden />
+        <ImageUp className="size-4 text-fog/60" aria-hidden />
         {hasLogo ? 'Change logo' : 'Try your logo'}
       </button>
       <input

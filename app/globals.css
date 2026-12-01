@@ -9,7 +9,12 @@
   --color-ink: #1f2430;      /* text */
   --color-paper: #f5f6f8;    /* page background */
   --color-sweep: #dde3ea;    /* studio backdrop behind products */
-  --color-brand: #2b3fa0;    /* main call to action only */
+  --color-brand: #2b3fa0;    /* editor call to action */
+
+  /* Landing page: a night studio */
+  --color-night: #16181d;    /* page background */
+  --color-fog: #eef0f3;      /* text on night */
+  --color-cream: #efe3cc;    /* the accent: giant type and main button */
 }
 
 @theme inline {
