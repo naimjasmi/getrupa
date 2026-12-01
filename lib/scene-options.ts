@@ -3,15 +3,17 @@ import type { CSSProperties } from 'react'
 // Lighting and background choices. Like products.ts, this is config: add or
 // change options here without touching the 3D code.
 
-// Each preset is an HDR photo of a real place that lights the product.
-// Files are in public/hdri/ (CC0, from Poly Haven).
-export const lightingPresets = {
-  studio: { name: 'Studio', file: '/hdri/studio_small_03_1k.hdr' },
+// Studio is built from neutral softboxes in code (file: null), so it never
+// tints the product. The others are HDR photos of real places, in
+// public/hdri/ (CC0, from Poly Haven).
+const presets = {
+  studio: { name: 'Studio', file: null },
   indoor: { name: 'Soft indoor', file: '/hdri/lebombo_1k.hdr' },
   outdoor: { name: 'Outdoor', file: '/hdri/rooitou_park_1k.hdr' },
 }
 
-export type LightingId = keyof typeof lightingPresets
+export type LightingId = keyof typeof presets
+export const lightingPresets: Record<LightingId, { name: string; file: string | null }> = presets
 
 export type Background =
   | { type: 'solid'; color: string }

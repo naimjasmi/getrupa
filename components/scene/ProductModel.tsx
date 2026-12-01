@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { useGLTF } from '@react-three/drei'
 import { getVariant, products, type Product, type ProductId } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
+import { powderCoatTexture } from './powderCoat'
 import { PrintDesign } from './PrintDesign'
 
 type Props = {
@@ -67,19 +68,25 @@ function GltfModel({ url, color, colorParts }: GltfModelProps) {
   const model = useMemo(() => {
     const copy = scene.clone(true)
     copy.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return
       // Materials are shared too; give each mesh its own so colours don't leak
-      if (child instanceof THREE.Mesh) child.material = child.material.clone()
+      child.material = child.material.clone()
+      // Fine powder-coat grain on the coloured body
+      if (isColorPart(child, colorParts) && child.material instanceof THREE.MeshStandardMaterial) {
+        child.material.bumpMap = powderCoatTexture()
+        child.material.bumpScale = 0.6
+      }
     })
     fitToStage(copy)
     return copy
-  }, [scene])
+  }, [scene, colorParts])
 
   // Recolour the body parts whenever the colour changes
   useLayoutEffect(() => {
     model.traverse((child) => {
       if (
         child instanceof THREE.Mesh &&
-        colorParts.some((part) => child.name.startsWith(part)) &&
+        isColorPart(child, colorParts) &&
         child.material instanceof THREE.MeshStandardMaterial
       ) {
         child.material.color.set(color)
@@ -89,6 +96,9 @@ function GltfModel({ url, color, colorParts }: GltfModelProps) {
 
   return <primitive object={model} />
 }
+
+const isColorPart = (mesh: THREE.Object3D, colorParts: string[]) =>
+  colorParts.some((part) => mesh.name.startsWith(part))
 
 // Scale the model to STAGE_HEIGHT, centre it, and stand it on the floor
 function fitToStage(object: THREE.Object3D) {

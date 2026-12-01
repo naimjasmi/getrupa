@@ -5,7 +5,7 @@ import { Canvas } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
 import type { ProductId } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
-import { Lighting } from '@/components/scene/Lighting'
+import { Lighting, setUpRenderer } from '@/components/scene/Lighting'
 import { FLOOR_Y, ProductModel } from '@/components/scene/ProductModel'
 
 // What the product wears until the visitor tries their own logo: a badge for
@@ -28,7 +28,11 @@ export default function HeroScene() {
   )
 
   return (
-    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0.3, 3.9], fov: 35 }}>
+    <Canvas
+      dpr={[1, 1.5]}
+      camera={{ position: [0, 0.3, 3.9], fov: 35 }}
+      onCreated={({ gl }) => setUpRenderer(gl)}
+    >
       <OrbitControls
         autoRotate={!reduceMotion}
         autoRotateSpeed={1.2}

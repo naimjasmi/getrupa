@@ -7,7 +7,7 @@ import { ContactShadows, OrbitControls, PerspectiveCamera } from '@react-three/d
 import { products } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
 import { ExportHandle } from './ExportHandle'
-import { Lighting } from './Lighting'
+import { Lighting, setUpRenderer } from './Lighting'
 import { FLOOR_Y, ProductModel } from './ProductModel'
 
 export function Scene() {
@@ -22,7 +22,12 @@ export function Scene() {
   const viewKey = `${productId}-${variantId}-${viewResetCount}`
 
   return (
-    <Canvas shadows dpr={[1, 2]} gl={{ preserveDrawingBuffer: true }}>
+    <Canvas
+      shadows
+      dpr={[1, 2]}
+      gl={{ preserveDrawingBuffer: true }}
+      onCreated={({ gl }) => setUpRenderer(gl)}
+    >
       <PerspectiveCamera key={`cam-${viewKey}`} makeDefault position={product.camera} fov={45} />
       <OrbitControls
         key={`ctl-${viewKey}`}

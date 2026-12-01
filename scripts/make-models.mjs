@@ -51,6 +51,9 @@ const rubberMaterial = () =>
   new THREE.MeshStandardMaterial({ name: 'Rubber', color: '#1c1c1c', roughness: 0.75 })
 const metalMaterial = () =>
   new THREE.MeshStandardMaterial({ name: 'Metal', color: '#a3a3a3', roughness: 0.3, metalness: 0.9 })
+// Polished stainless steel, for the bottle's mouth
+const steelMaterial = () =>
+  new THREE.MeshStandardMaterial({ name: 'Steel', color: '#c8c8c8', roughness: 0.18, metalness: 1 })
 
 // Points along a quarter ellipse, for rounded edges in lathe profiles.
 // Goes from (x0, y0) to (x1, y1), leaving the first point vertically.
@@ -63,7 +66,7 @@ function quarter(x0, y0, x1, y1, steps = 12) {
   return points
 }
 
-const lathe = (points) => new THREE.LatheGeometry(points, 64)
+const lathe = (points, segments = 64) => new THREE.LatheGeometry(points, segments)
 
 // The rounded edge where the base meets the wall: a quarter circle from the
 // flat base (leaving horizontally) up to the wall (arriving vertically)
@@ -101,17 +104,44 @@ function bottleBody({ radius, wallHeight, neckRadius, shoulderHeight, label: [fr
     wall('Label', labelBottom, labelTop),
     wall('BodyUpper', labelTop, wallHeight),
     mesh('BodyShoulder', lathe([...quarter(radius, wallHeight, neckRadius, neckTop)]), bodyMaterial()),
+    // The bare steel mouth that shows between the shoulder and the cap
+    mesh('NeckRim', new THREE.CylinderGeometry(neckRadius, neckRadius, NECK_HEIGHT, 64, 1, true), steelMaterial(), {
+      position: [0, neckTop + NECK_HEIGHT / 2, 0],
+    }),
   ]
 }
 
-// A cap with a rounded top edge, sitting on the neck at `y`
+const NECK_HEIGHT = 0.005
+
+// A cap with a rounded top edge and fine grip ridges around its side,
+// sitting on the neck at `y`
 function capShape(capRadius, capHeight, y) {
   const fillet = 0.006
-  return lathe([
-    new THREE.Vector2(capRadius, y),
-    ...quarter(capRadius, y + capHeight - fillet, capRadius - fillet, y + capHeight),
-    new THREE.Vector2(0, y + capHeight),
-  ])
+  const geometry = lathe(
+    [
+      new THREE.Vector2(capRadius - 0.0015, y),
+      new THREE.Vector2(capRadius, y + 0.0015),
+      ...quarter(capRadius, y + capHeight - fillet, capRadius - fillet, y + capHeight),
+      new THREE.Vector2(0, y + capHeight),
+    ],
+    192, // enough segments around to draw the ridges
+  )
+
+  // Push the side in and out in a wave around the cap: 48 shallow ridges
+  const ridges = 48
+  const depth = 0.0007
+  const position = geometry.attributes.position
+  for (let i = 0; i < position.count; i++) {
+    const vy = position.getY(i)
+    if (vy < y + 0.003 || vy > y + capHeight - fillet) continue // side only
+    const x = position.getX(i)
+    const z = position.getZ(i)
+    const angle = Math.atan2(z, x)
+    const scale = 1 - (depth / capRadius) * (0.5 + 0.5 * Math.cos(ridges * angle))
+    position.setXYZ(i, x * scale, vy, z * scale)
+  }
+  geometry.computeVertexNormals()
+  return geometry
 }
 
 // Flat cap with metal lugs on both sides and a rubber carry loop that arcs
@@ -122,14 +152,24 @@ function strapCap(capRadius, capHeight, y) {
   const strapRadius = capRadius + 0.008
   return [
     mesh('Cap', capShape(capRadius, capHeight, y), rubberMaterial()),
-    mesh('CapLugs', new THREE.CylinderGeometry(0.0045, 0.0045, capRadius * 2 + 0.016, 24), metalMaterial(), {
-      position: [0, lugY, 0],
-      rotation: [0, 0, Math.PI / 2],
-    }),
-    mesh('Strap', new THREE.TorusGeometry(strapRadius, 0.0045, 12, 64, Math.PI), rubberMaterial(), {
-      position: [0, lugY, 0], // a half ring from lug to lug, over the top
-    }),
+    ...[-1, 1].map((side) =>
+      mesh('CapLug', new THREE.CylinderGeometry(0.0048, 0.0048, 0.0095, 24), metalMaterial(), {
+        position: [side * (capRadius + 0.003), lugY, 0],
+        rotation: [0, 0, Math.PI / 2],
+      }),
+    ),
+    flatStrap(strapRadius, lugY),
   ]
+}
+
+// A half ring from lug to lug, over the top, flattened into a band like a
+// real rubber strap (thin seen from the front, wide seen from the side)
+function flatStrap(radius, y) {
+  const strap = mesh('Strap', new THREE.TorusGeometry(radius, 0.0032, 12, 64, Math.PI), rubberMaterial(), {
+    position: [0, y, 0],
+  })
+  strap.scale.set(1, 1, 2.4)
+  return strap
 }
 
 // Kids cap: a short cap with a fold-up straw spout and a carry loop on top
@@ -151,7 +191,7 @@ function strawCap(capRadius, capHeight, y) {
 function bottle({ radius, wallHeight, neckRadius, shoulderHeight, capRadius, capHeight, cap, label }) {
   const group = new THREE.Group()
   group.add(...bottleBody({ radius, wallHeight, neckRadius, shoulderHeight, label }))
-  group.add(...cap(capRadius, capHeight, wallHeight + shoulderHeight - 0.002))
+  group.add(...cap(capRadius, capHeight, wallHeight + shoulderHeight + NECK_HEIGHT - 0.001))
   return group
 }
 
