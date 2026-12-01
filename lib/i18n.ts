@@ -22,6 +22,11 @@ const en = {
   makeMockup: 'Make a mockup',
   tryYourLogo: 'Try your logo',
   changeLogo: 'Change logo',
+  removeLogo: 'Remove logo',
+  startOver: 'Start over',
+  startOverConfirm: 'Clear your logo, text, model and settings?',
+  cancel: 'Cancel',
+  clear: 'Clear',
   madeWithRupa: 'Made with Rupa',
   madeWithRupaBody:
     'Pick a product, add your logo, choose a colour and background, then download. These are real downloads from the editor, with a sample logo where yours would go.',
@@ -166,6 +171,11 @@ const ms: Dictionary = {
   makeMockup: 'Buat mockup',
   tryYourLogo: 'Cuba logo anda',
   changeLogo: 'Tukar logo',
+  removeLogo: 'Buang logo',
+  startOver: 'Mula semula',
+  startOverConfirm: 'Padam logo, teks, model dan tetapan anda?',
+  cancel: 'Batal',
+  clear: 'Padam',
   madeWithRupa: 'Dibuat dengan Rupa',
   madeWithRupaBody:
     'Pilih produk, tambah logo anda, pilih warna dan latar belakang, kemudian muat turun. Ini gambar sebenar dari editor, dengan logo contoh di tempat logo anda.',

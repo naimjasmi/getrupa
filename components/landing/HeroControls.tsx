@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import { ImageUp } from 'lucide-react'
+import { ImageUp, X } from 'lucide-react'
 import { ColorPicker } from '@/components/sidebar/ColorPicker'
 import { productIds, products, type Product } from '@/lib/products'
 import { useT } from '@/lib/i18n'
@@ -68,14 +68,29 @@ export function HeroControls() {
         <ColorPicker />
       </div>
 
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        className="inline-flex h-10 items-center gap-2 rounded-xl border border-fog/15 bg-fog/5 px-3 text-sm font-medium transition-colors hover:bg-fog/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
-      >
-        <ImageUp className="size-4 text-fog/60" aria-hidden />
-        {hasLogo ? t.changeLogo : t.tryYourLogo}
-      </button>
+      {/* One control: pick a logo, or (once picked) change it or remove it
+          to see the sample design again */}
+      <div className="inline-flex h-10 overflow-hidden rounded-xl border border-fog/15 bg-fog/5 text-sm font-medium">
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          className="inline-flex items-center gap-2 px-3 transition-colors hover:bg-fog/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cream"
+        >
+          <ImageUp className="size-4 text-fog/60" aria-hidden />
+          {hasLogo ? t.changeLogo : t.tryYourLogo}
+        </button>
+        {hasLogo && (
+          <button
+            type="button"
+            aria-label={t.removeLogo}
+            title={t.removeLogo}
+            onClick={() => setLogo(null)}
+            className="inline-flex w-10 items-center justify-center border-l border-fog/15 text-fog/60 transition-colors hover:bg-fog/10 hover:text-fog focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cream"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        )}
+      </div>
       <input
         ref={inputRef}
         type="file"

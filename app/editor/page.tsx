@@ -13,6 +13,7 @@ import { LogoPosition } from '@/components/sidebar/LogoPosition'
 import { LightingPicker } from '@/components/sidebar/LightingPicker'
 import { LogoUpload } from '@/components/sidebar/LogoUpload'
 import { ProductPicker } from '@/components/sidebar/ProductPicker'
+import { StartOver } from '@/components/sidebar/StartOver'
 import { TextLayer } from '@/components/sidebar/TextLayer'
 import { LangToggle } from '@/components/LangToggle'
 import { useT } from '@/lib/i18n'
@@ -127,6 +128,11 @@ export default function EditorPage() {
           <Section title={t.sections.background} of="style" open={tab}>
             <BackgroundPicker />
           </Section>
+
+          {/* At the end of every tab, set apart from the controls above */}
+          <div className="mt-auto border-t pt-4">
+            <StartOver />
+          </div>
         </div>
 
         <div className="border-t p-4">

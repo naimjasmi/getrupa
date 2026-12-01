@@ -45,6 +45,20 @@ export type CustomModel = {
   error: string | null
 }
 
+// What a fresh design looks like. "Start over" goes back to this.
+const FRESH_DESIGN = {
+  productId: 'tumbler' as const,
+  customModel: null,
+  variantId: products.tumbler.defaultVariant,
+  productColor: '#e8e4dc',
+  logoUrl: null,
+  logoTransform: DEFAULT_LOGO_TRANSFORM,
+  text: { content: '', font: 'bold' as const, color: '#1f2430', transform: DEFAULT_TEXT_TRANSFORM },
+  background: { type: 'solid' as const, color: '#dde3ea' }, // the `sweep` brand colour
+  lighting: 'studio' as const,
+  productTurn: 0,
+}
+
 type EditorState = {
   // A built-in product, or 'custom' for the user's own model
   productId: ProductId | 'custom'
@@ -88,21 +102,15 @@ type EditorState = {
   setView: (preset: ViewPreset) => void
   setExportRatio: (ratio: ExportRatio) => void
   setLang: (lang: Lang) => void
+  // Clear the design (logo, text, photo, model, settings) and its saved
+  // files. Keeps the language and photo size.
+  startOver: () => void
 }
 
 export const useEditorStore = create<EditorState>()(
   persist(
     (set, get) => ({
-      productId: 'tumbler',
-      customModel: null,
-      variantId: products.tumbler.defaultVariant,
-      productColor: '#e8e4dc',
-      logoUrl: null,
-      logoTransform: DEFAULT_LOGO_TRANSFORM,
-      text: { content: '', font: 'bold', color: '#1f2430', transform: DEFAULT_TEXT_TRANSFORM },
-      background: { type: 'solid', color: '#dde3ea' }, // the `sweep` brand colour
-      lighting: 'studio',
-      productTurn: 0,
+      ...FRESH_DESIGN,
       viewRequest: { preset: 'front', count: 0 },
       exportRatio: '1:1',
       lang: 'en',
@@ -180,6 +188,17 @@ export const useEditorStore = create<EditorState>()(
         set((s) => ({ productTurn: 0, viewRequest: { preset, count: s.viewRequest.count + 1 } })),
       setExportRatio: (exportRatio) => set({ exportRatio }),
       setLang: (lang) => set({ lang }),
+      startOver: () => {
+        const { logoUrl, customModel, background } = get()
+        if (logoUrl) URL.revokeObjectURL(logoUrl)
+        if (customModel?.url) URL.revokeObjectURL(customModel.url)
+        if (background.type === 'photo' && background.url) URL.revokeObjectURL(background.url)
+        saveFile('logo', null)
+        saveFile('model', null)
+        saveFile('backgroundPhoto', null)
+        // Also bring the camera back to the front
+        set((s) => ({ ...FRESH_DESIGN, viewRequest: { preset: 'front', count: s.viewRequest.count + 1 } }))
+      },
     }),
     {
       // Settings are saved in localStorage; files go to IndexedDB (see
