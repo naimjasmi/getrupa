@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { HeroDemo } from '@/components/landing/HeroDemo'
+import { HeroControls } from '@/components/landing/HeroControls'
+import { HeroStage } from '@/components/landing/HeroStage'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
@@ -22,45 +23,47 @@ const steps = [
 export default function Home() {
   return (
     <div className="min-h-dvh bg-paper text-ink">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <Link
-          href="/"
-          className={`rounded text-xl font-bold tracking-tight font-stretch-semi-expanded ${focusRing}`}
-        >
-          Rupa
-        </Link>
-        <Link
-          href="/editor"
-          className={`rounded-lg border border-ink/15 px-3 py-1.5 text-sm font-medium hover:bg-white ${focusRing}`}
-        >
-          Open editor
-        </Link>
-      </header>
-
       <main>
-        {/* Hero, set on a studio backdrop like a product photo */}
-        <section className="mx-3 rounded-3xl bg-sweep md:mx-5">
-          <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pt-10 pb-8 md:grid-cols-[1.25fr_1fr] md:py-16">
-            <div>
-              <h1 className="text-[2.75rem] leading-[0.95] font-bold tracking-tight text-balance font-stretch-semi-expanded sm:text-6xl lg:text-[4.25rem]">
-                See your product before it’s made.
+        {/* Hero: a full-screen studio backdrop, giant type, and the product in
+            front of it that visitors can change right here */}
+        <section className="relative overflow-hidden bg-sweep md:h-[100svh] md:min-h-[700px]">
+          <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-5 md:px-10">
+            <Link
+              href="/"
+              className={`rounded text-xl font-bold tracking-tight font-stretch-semi-expanded ${focusRing}`}
+            >
+              Rupa
+            </Link>
+            <Link
+              href="/editor"
+              className={`rounded-lg border border-ink/15 bg-white/60 px-3 py-1.5 text-sm font-medium backdrop-blur transition-colors hover:bg-white ${focusRing}`}
+            >
+              Open editor
+            </Link>
+          </header>
+
+          <div className="relative h-[60svh] min-h-[400px] md:absolute md:inset-0 md:h-auto">
+            <HeroStage />
+          </div>
+
+          <div className="relative z-10 flex flex-col gap-6 px-5 pb-8 md:absolute md:inset-x-0 md:bottom-0 md:flex-row md:flex-wrap md:items-end md:justify-between md:px-10 md:pb-10">
+            <div className="max-w-sm">
+              <h1 className="text-3xl leading-tight font-medium tracking-tight text-balance md:text-[2.5rem]">
+                See your product before it’s made
               </h1>
-              <p className="mt-5 max-w-md text-lg leading-relaxed text-ink/75">
-                Put your logo on a tumbler or phone case, turn it around in 3D, and save a photo
-                for your shop listing. It all happens in your browser.
+              <p className="mt-3 leading-relaxed text-ink/75">
+                Put your logo on a tumbler or phone case and save a photo for your Shopee or TikTok
+                Shop listing. No sign-up, and your images stay on your device.
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <Link
-                  href="/editor"
-                  className={`rounded-xl bg-brand px-5 py-3 font-semibold text-white hover:bg-brand/90 ${focusRing}`}
-                >
-                  Make a mockup
-                </Link>
-                <p className="text-sm text-ink/70">No sign-up. Your images stay on your device.</p>
-              </div>
+              <Link
+                href="/editor"
+                className={`mt-6 inline-flex rounded-xl bg-brand px-5 py-3 font-semibold text-white transition-colors hover:bg-brand/90 ${focusRing}`}
+              >
+                Make a mockup
+              </Link>
             </div>
 
-            <HeroDemo />
+            <HeroControls />
           </div>
         </section>
 

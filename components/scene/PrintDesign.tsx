@@ -32,7 +32,9 @@ export function PrintDesign({ mesh, imageUrl, printType, transform }: Props) {
         transparent
         polygonOffset
         polygonOffsetFactor={-10}
-        roughness={0.5}
+        // Printed ink is fairly matte. Shinier, and the light's glare washes
+        // dark designs out to grey, so the colours wouldn't look true.
+        roughness={0.85}
       />
     </Decal>,
     mesh,

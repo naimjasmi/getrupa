@@ -8,13 +8,18 @@ import { useEditorStore } from '@/lib/store'
 import { PlaceholderModel } from './PlaceholderModel'
 import { PrintDesign } from './PrintDesign'
 
-type Props = { productId: ProductId; color: string }
+type Props = {
+  productId: ProductId
+  color: string
+  // Shown when the user hasn't uploaded a logo yet (used on the landing page)
+  sampleLogoUrl?: string
+}
 
 // Draws the product's .glb (or a placeholder if the config has no model yet)
 // and the user's design on its print area.
-export function ProductModel({ productId, color }: Props) {
+export function ProductModel({ productId, color, sampleLogoUrl }: Props) {
   const { model, printArea, printType } = products[productId]
-  const logoUrl = useEditorStore((s) => s.logoUrl)
+  const logoUrl = useEditorStore((s) => s.logoUrl) ?? sampleLogoUrl
   const logoTransform = useEditorStore((s) => s.logoTransform)
   const [printMesh, setPrintMesh] = useState<THREE.Mesh | null>(null)
 

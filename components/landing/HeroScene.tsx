@@ -3,13 +3,23 @@
 import { Suspense, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
+import type { ProductId } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
 import { Lighting } from '@/components/scene/Lighting'
 import { ProductModel } from '@/components/scene/ProductModel'
 
-// A slowly turning tumbler for the landing page. Uses the same store as the
-// editor, so a colour picked here is still selected when the editor opens.
+// What the product wears until the visitor tries their own logo: a badge for
+// the tumbler, a full back-panel print for the phone case (fictional brand)
+const SAMPLE_DESIGNS: Record<ProductId, string> = {
+  tumbler: '/samples/kopi-pagi.svg',
+  phoneCase: '/samples/kopi-pagi-case.svg',
+}
+
+// The big turning product in the landing hero. Shares the editor's store, so
+// the product, colour and logo picked here are still there in the editor.
+// The canvas is transparent, so the giant RUPA type behind it shows through.
 export default function HeroScene() {
+  const productId = useEditorStore((s) => s.productId)
   const productColor = useEditorStore((s) => s.productColor)
   // Respect the "reduce motion" setting: no auto-rotation, dragging still works
   const [reduceMotion] = useState(
@@ -17,7 +27,7 @@ export default function HeroScene() {
   )
 
   return (
-    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0.35, 3.3], fov: 40 }}>
+    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0.3, 3.9], fov: 35 }}>
       <OrbitControls
         autoRotate={!reduceMotion}
         autoRotateSpeed={1.2}
@@ -28,7 +38,12 @@ export default function HeroScene() {
       />
       <Suspense fallback={null}>
         <Lighting preset="studio" />
-        <ProductModel productId="tumbler" color={productColor} />
+        <ProductModel
+          key={productId}
+          productId={productId}
+          color={productColor}
+          sampleLogoUrl={SAMPLE_DESIGNS[productId]}
+        />
       </Suspense>
       <ContactShadows position={[0, -0.8, 0]} opacity={0.35} scale={4} blur={2.5} far={1.5} />
     </Canvas>
