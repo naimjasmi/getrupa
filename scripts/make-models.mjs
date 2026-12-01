@@ -405,48 +405,80 @@ const ARMPIT_Y = 0.46
 const ARMPIT_T = 0.55
 
 function torsoPoint(angle, t) {
+  const s = Math.sin(angle)
+  const c = Math.cos(angle)
+
   if (t <= ARMPIT_T) {
-    const y = (t / ARMPIT_T) * ARMPIT_Y
-    const halfWidth = 0.236 + 0.012 * (1 - smoothstep(0, 0.25, y)) + 0.022 * smoothstep(0.25, 0.44, y)
-    const halfDepth = 0.11 + 0.004 * (1 - smoothstep(0, 0.2, y)) + 0.012 * smoothstep(0.25, 0.44, y)
+    const level = (t / ARMPIT_T) * ARMPIT_Y
+    const halfWidth = 0.236 + 0.012 * (1 - smoothstep(0, 0.25, level)) + 0.022 * smoothstep(0.25, 0.44, level)
+    const halfDepth = 0.11 + 0.004 * (1 - smoothstep(0, 0.2, level)) + 0.012 * smoothstep(0.25, 0.44, level)
     const [x, z] = superellipse(angle, halfWidth, halfDepth)
-    // Soft horizontal folds where the fabric gathers above the hem
-    const fold = 0.003 * Math.sin(y * 55 + 2 * Math.sin(angle)) * (1 - smoothstep(0.05, 0.3, y))
+    // Curved hem: a little higher at the sides and a little longer at the
+    // back, fading out going up
+    const hem = (0.006 * s * s - 0.014 * Math.max(0, -c) ** 2) * (1 - smoothstep(0, 0.2, level))
+    // How the fabric moves in and out:
+    // - gathers: soft horizontal folds just above the hem
+    // - drape: long vertical folds falling from the chest to the hem
+    // - wrinkles: small creases at the sides under the arms
+    const gathers = 0.003 * Math.sin(level * 55 + 2 * s) * (1 - smoothstep(0.05, 0.3, level))
+    const drape = 0.0035 * Math.sin(angle * 7 + 1.3) * (1 - smoothstep(0.08, 0.38, level))
+    const wrinkles = 0.003 * Math.sin(level * 90 + s * 4) * smoothstep(0.3, 0.44, level) * s ** 4
+    const fold = gathers + drape + wrinkles
     const out = Math.hypot(x, z) || 1
-    return new THREE.Vector3(x + (x / out) * fold, y, z + (z / out) * fold)
+    return new THREE.Vector3(x + (x / out) * fold, level + hem, z + (z / out) * fold)
   }
 
   const u = (t - ARMPIT_T) / (1 - ARMPIT_T) // 0 at the armpits, 1 at the neck
   const armpit = torsoPoint(angle, ARMPIT_T)
   // Neck opening: round, set slightly back, lower at the front
   const [nx, nz] = superellipse(angle, 0.083, 0.068, 2)
-  const c = Math.cos(angle)
   const neckY = 0.725 - (c > 0 ? 0.07 : 0.013) * c * c
-  // A squarish quarter curve: straight up from the armpit, round over the
-  // shoulder, then in towards the neck
+  // A squarish quarter curve: up from the armpit, round over the shoulder,
+  // then in towards the neck
   const phi = (u * Math.PI) / 2
   const inward = 1 - Math.cos(phi) ** 0.5
   const upward = Math.sin(phi) ** 0.5
+  // The sides narrow from the armpit up to the shoulder point (the armhole),
+  // so the shoulders aren't as wide as the chest
+  const narrowing = 1 - 0.15 * upward * s * s
   // Shoulders slope down from the neck to the shoulder point
   const slope = 0.06 * (1 - inward) * upward ** 4
   return new THREE.Vector3(
-    THREE.MathUtils.lerp(armpit.x, nx, inward),
+    THREE.MathUtils.lerp(armpit.x * narrowing, nx, inward),
     ARMPIT_Y + upward * (neckY - ARMPIT_Y) - slope,
     THREE.MathUtils.lerp(armpit.z, nz - 0.01, inward),
   )
 }
 
+// Which way the torso surface faces at a point (outwards), found by
+// looking at how it changes in each direction
+function torsoNormal(angle, t) {
+  const e = 1e-3
+  const up = torsoPoint(angle, Math.min(1, t + e)).sub(torsoPoint(angle, Math.max(0, t - e)))
+  const round = torsoPoint(angle + e, t).sub(torsoPoint(angle - e, t))
+  return new THREE.Vector3().crossVectors(round, up).normalize()
+}
+
 // A short sleeve: a tube angled out and down from the shoulder, starting
 // inside the torso (so it joins it like a sewn-in sleeve) and open at the
-// cuff. t runs from the shoulder (0) to the cuff (1).
+// cuff. t runs from the shoulder (0) to the cuff (1); angle 0 is the top of
+// the arm, PI the underside.
+// Starts well inside the narrowed shoulder, so its inner end stays hidden
+const SLEEVE_START = (side) => new THREE.Vector3(side * 0.13, 0.56, -0.005)
+const SLEEVE_END = (side) => new THREE.Vector3(side * 0.358, 0.43, -0.005)
+
+function sleeveCentre(side, t) {
+  return new THREE.Vector3().lerpVectors(SLEEVE_START(side), SLEEVE_END(side), t)
+}
+
 function sleevePoint(side, angle, t) {
-  const start = new THREE.Vector3(side * 0.165, 0.585, -0.005)
-  const cuff = new THREE.Vector3(side * 0.355, 0.44, -0.005)
-  const axis = new THREE.Vector3().subVectors(cuff, start).normalize()
+  const axis = new THREE.Vector3().subVectors(SLEEVE_END(side), SLEEVE_START(side)).normalize()
   const across = new THREE.Vector3(-axis.y, axis.x, 0).multiplyScalar(side) // in the front plane
-  const radius = THREE.MathUtils.lerp(0.09, 0.066, t)
-  const centre = new THREE.Vector3().lerpVectors(start, cuff, t)
-  return centre
+  // Creases where the fabric bunches under the arm, fading towards the cuff
+  const underside = (1 - Math.cos(angle)) / 2
+  const crease = 0.003 * Math.sin(angle * 4 + t * 10) * (1 - t) * underside
+  const radius = THREE.MathUtils.lerp(0.085, 0.064, t) + crease
+  return sleeveCentre(side, t)
     .addScaledVector(across, radius * Math.cos(angle))
     .addScaledVector(new THREE.Vector3(0, 0, 1), radius * 0.85 * Math.sin(angle))
 }
@@ -593,8 +625,8 @@ function jersey() {
   }
 
   // Torso
-  const rows = 50
-  const cols = 80
+  const rows = 44
+  const cols = 72
   // Start at the back (PI), so the join where the grid meets itself is at
   // the centre back, not the front
   const angleAt = (j) => Math.PI + (j / cols) * Math.PI * 2
@@ -640,32 +672,72 @@ function jersey() {
     const out = new THREE.Vector3(p.x, 0, p.z).normalize()
     return p.clone().addScaledVector(out, amount)
   }
+  // Thin lines (stitching) don't need as many sides as thicker ones
   const tube = (name, points, radius, material, closed = false) =>
-    mesh(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), Math.max(16, points.length * 2), radius, 6, closed), material)
+    mesh(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), Math.max(16, points.length * 2), radius, radius < 0.002 ? 4 : 6, closed), material)
   const torsoRing = (t, liftBy) => Array.from({ length: 40 }, (_, j) => lift(torsoPoint((j / 40) * Math.PI * 2, t), liftBy))
   const tAtY = (y) => (y / ARMPIT_Y) * ARMPIT_T
+  // Fine vertical ribs, like the knit of a collar or cuff: the surface
+  // pushed out a little in a wave, `ribs` times around
+  const rib = (angle, ribs) => 0.0005 * (0.5 + 0.5 * Math.cos(angle * ribs))
 
   for (const side of [-1, 1]) {
     // Side seam, hem to armpit, and shoulder seam, over the top to the neck
     const angle = side * (Math.PI / 2)
-    group.add(tube('BodySeamSide', Array.from({ length: 24 }, (_, i) => lift(torsoPoint(angle, tAtY(0.03) + (i / 23) * (ARMPIT_T - tAtY(0.03))), 0.0012)), 0.0013, fabricMaterial()))
+    // Seams sit almost flush with the fabric: just a slight ridge
+    group.add(tube('BodySeamSide', Array.from({ length: 24 }, (_, i) => lift(torsoPoint(angle, tAtY(0.03) + (i / 23) * (ARMPIT_T - tAtY(0.03))), 0.0003)), 0.0009, fabricMaterial()))
     group.add(tube('BodySeamShoulder', Array.from({ length: 16 }, (_, i) => {
-      const t = ARMPIT_T + (0.55 + (i / 15) * 0.43) * (1 - ARMPIT_T)
-      return torsoPoint(angle, t).add(new THREE.Vector3(0, 0.0012, 0))
-    }), 0.0013, fabricMaterial()))
-    // Ribbed cuff at the sleeve's open end, and stitching just above it
-    const sleeveRing = (t, grow) => Array.from({ length: 24 }, (_, j) => {
-      const p = sleevePoint(side, (j / 24) * Math.PI * 2, t)
-      const centre = new THREE.Vector3().lerpVectors(new THREE.Vector3(side * 0.165, 0.585, -0.005), new THREE.Vector3(side * 0.355, 0.44, -0.005), t)
-      return p.sub(centre).multiplyScalar(1 + grow).add(centre)
+      // Stops short of the neck, so it ends under the collar band
+      const t = ARMPIT_T + (0.55 + (i / 15) * 0.36) * (1 - ARMPIT_T)
+      return torsoPoint(angle, t).addScaledVector(torsoNormal(angle, t), 0.0003)
+    }), 0.0009, fabricMaterial()))
+
+    // A ring around the sleeve at `t`, pushed out from the arm by `out`
+    const sleeveRing = (t, out, count = 24) => Array.from({ length: count }, (_, j) => {
+      const a = (j / count) * Math.PI * 2
+      const p = sleevePoint(side, a, t)
+      return p.addScaledVector(p.clone().sub(sleeveCentre(side, t)).normalize(), out)
     })
-    group.add(tube('Cuff', sleeveRing(1, 0.02), 0.0045, trimMaterial(), true))
-    group.add(tube('BodyStitchCuff', sleeveRing(0.9, 0.012), 0.0007, fabricMaterial(), true))
+    // Armhole seam, where the sleeve is sewn to the body
+    group.add(tube('BodySeamArmhole', sleeveRing(0.3, 0.0004), 0.001, fabricMaterial(), true))
+    // Ribbed cuff band at the sleeve's end, with a rolled edge, and stitching above it
+    const cuffBand = tubeSurface(
+      4,
+      112,
+      (i, j) => {
+        const a = (j / 112) * Math.PI * 2
+        const t = 0.93 + (i / 3) * 0.07
+        const p = sleevePoint(side, a, t)
+        return p.addScaledVector(p.clone().sub(sleeveCentre(side, t)).normalize(), 0.0016 + rib(a, 56))
+      },
+      (i, j) => [j / 112, i / 3],
+    )
+    group.add(mesh('Cuff', cuffBand, trimMaterial()))
+    group.add(tube('CuffEdge', sleeveRing(1, 0.0016, 32), 0.0028, trimMaterial(), true))
+    group.add(tube('BodyStitchCuff', sleeveRing(0.9, 0.0012), 0.0007, fabricMaterial(), true))
   }
+
   // Double-stitched hem
   for (const y of [0.022, 0.03]) group.add(tube('BodyStitchHem', torsoRing(tAtY(y), 0.0012), 0.0007, fabricMaterial(), true))
-  // Ribbed collar on the neck edge
-  group.add(tube('Collar', torsoRing(1, 0.002), 0.0068, trimMaterial(), true))
+
+  // Ribbed collar band round the neck (about 1.5 cm wide), with a rolled edge
+  const collarBand = tubeSurface(
+    4,
+    200,
+    (i, j) => {
+      const a = (j / 200) * Math.PI * 2
+      const t = 1 - (i / 3) * 0.035
+      return torsoPoint(a, t).addScaledVector(torsoNormal(a, t), 0.0016 + rib(a, 100))
+    },
+    (i, j) => [j / 200, i / 3],
+  )
+  group.add(mesh('Collar', collarBand, trimMaterial()))
+  group.add(
+    tube('CollarEdge', Array.from({ length: 48 }, (_, j) => {
+      const a = (j / 48) * Math.PI * 2
+      return torsoPoint(a, 1).addScaledVector(torsoNormal(a, 1), 0.0016)
+    }), 0.0035, trimMaterial(), true),
+  )
 
   return group
 }
