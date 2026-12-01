@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { HeroControls } from '@/components/landing/HeroControls'
 import { HeroStage } from '@/components/landing/HeroStage'
@@ -5,19 +6,14 @@ import { HeroStage } from '@/components/landing/HeroStage'
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream'
 
-const steps = [
-  {
-    title: 'Pick a product',
-    text: 'A tumbler in four sizes or a phone case, in the colour you sell.',
-  },
-  {
-    title: 'Add your logo',
-    text: 'Upload a PNG, JPG or WebP and place it where it will be printed.',
-  },
-  {
-    title: 'Save the photo',
-    text: 'Download a sharp image, ready for your Shopee or TikTok Shop listing.',
-  },
+// Real downloads from the editor, with a sample logo (fictional brand)
+const showcase = [
+  { src: '/showcase/large-offwhite.jpg', product: 'Large 950ml', detail: 'Off-white on studio grey' },
+  { src: '/showcase/slim-sage.jpg', product: 'Slim 530ml', detail: 'Sage on a mint gradient' },
+  { src: '/showcase/phone-case.jpg', product: 'Phone case', detail: 'Full back print, three-quarter view' },
+  { src: '/showcase/kids-photo.jpg', product: 'Kids 410ml', detail: 'Dusty pink on your own photo' },
+  { src: '/showcase/large-navy.jpg', product: 'Large 950ml', detail: 'Navy with logo and shop name' },
+  { src: '/showcase/mini-sand.jpg', product: 'Mini 200ml', detail: 'Sand on charcoal' },
 ]
 
 // Answers to what sellers worry about before trying it
@@ -93,19 +89,32 @@ export default function Home() {
 
         <section className="mx-auto max-w-6xl px-5 py-16 md:py-24">
           <h2 className="text-2xl font-bold tracking-tight font-stretch-semi-expanded md:text-3xl">
-            How it works
+            Made with Rupa
           </h2>
-          <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
-            {steps.map((step, i) => (
-              <li key={step.title} className="border-t border-fog/15 pt-5">
-                <span className="text-4xl font-bold text-fog/25 font-stretch-semi-expanded">
-                  {i + 1}
-                </span>
-                <h3 className="mt-3 text-lg font-semibold">{step.title}</h3>
-                <p className="mt-1 max-w-xs leading-relaxed text-fog/70">{step.text}</p>
+          <p className="mt-3 max-w-xl leading-relaxed text-fog/70">
+            Pick a product, add your logo, choose a colour and background, then download. These
+            are real downloads from the editor, with a sample logo where yours would go.
+          </p>
+          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6">
+            {showcase.map((item) => (
+              <li key={item.src}>
+                <figure>
+                  <Image
+                    src={item.src}
+                    alt={`${item.product} mockup: ${item.detail.toLowerCase()}`}
+                    width={900}
+                    height={900}
+                    sizes="(min-width: 768px) 33vw, 50vw"
+                    className="aspect-square w-full rounded-2xl object-cover"
+                  />
+                  <figcaption className="mt-3">
+                    <span className="block text-sm font-medium">{item.product}</span>
+                    <span className="block text-sm text-fog/60">{item.detail}</span>
+                  </figcaption>
+                </figure>
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
 
         <section className="mx-auto max-w-6xl px-5 pb-16 md:pb-24">

@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
 import { useActiveProduct } from '@/lib/active-product'
@@ -20,7 +20,7 @@ const SAMPLE_DESIGNS: Record<ProductId, string> = {
 // The big turning product in the landing hero. Shares the editor's store, so
 // the product, colour and logo picked here are still there in the editor.
 // The canvas is transparent, so the giant RUPA type behind it shows through.
-export default function HeroScene() {
+export default function HeroScene({ onReady }: { onReady: () => void }) {
   const productId = useEditorStore((s) => s.productId)
   const product = useActiveProduct()
   const productColor = useEditorStore((s) => s.productColor)
@@ -55,8 +55,21 @@ export default function HeroScene() {
             />
           </ModelErrorBoundary>
         )}
+        {/* Mounts once the model above has loaded */}
+        <Ready onReady={onReady} />
       </Suspense>
       <ContactShadows position={[0, FLOOR_Y, 0]} opacity={0.35} scale={4} blur={2.5} far={1.5} />
     </Canvas>
   )
+}
+
+// Renders nothing; tells the page the 3D is on screen, so the still image
+// in front of it can fade out
+function Ready({ onReady }: { onReady: () => void }) {
+  useEffect(() => {
+    // Wait one frame so the model has actually been drawn
+    const id = requestAnimationFrame(() => onReady())
+    return () => cancelAnimationFrame(id)
+  }, [onReady])
+  return null
 }
