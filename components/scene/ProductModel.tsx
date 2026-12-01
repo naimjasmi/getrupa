@@ -1,13 +1,14 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { useGLTF } from '@react-three/drei'
+import { useThree, type ThreeEvent } from '@react-three/fiber'
+import { useGLTF, useTexture } from '@react-three/drei'
 import { guessCustomSetup } from '@/lib/active-product'
-import type { ActiveProduct } from '@/lib/products'
-import { useEditorStore } from '@/lib/store'
+import type { ActiveProduct, PrintSide, PrintType } from '@/lib/products'
+import { useEditorStore, type LogoTransform } from '@/lib/store'
 import { FINISH_STRENGTH, finishTexture, type Finish } from './surfaceFinish'
-import { PrintDesign } from './PrintDesign'
+import { PrintDesign, type DragHandle } from './PrintDesign'
 
 type Props = {
   product: ActiveProduct
@@ -49,8 +50,58 @@ export function ProductModel({ product, color, sampleLogoUrl }: Props) {
     [product.isCustom, customMeshesKnown, updateCustomModel],
   )
 
+  // Dragging prints: press on a print (logo or text) and move across the
+  // print area. The camera controls pause meanwhile so the view stays put.
+  const logoHandle = useRef<DragHandle | null>(null)
+  const setLogoHandle = useCallback((handle: DragHandle | null) => {
+    logoHandle.current = handle
+  }, [])
+  const dragging = useRef<DragHandle | null>(null)
+  const getState = useThree((s) => s.get)
+  const pauseControls = (paused: boolean) => {
+    const controls = getState().controls as unknown as { enabled: boolean } | null
+    if (controls) controls.enabled = !paused
+  }
+  // The print under the pointer, if any. A print lies exactly on the
+  // surface, so it may be listed just after the surface itself: count any
+  // print hit at (almost) the same distance as the nearest hit.
+  const printUnder = (e: ThreeEvent<PointerEvent>) => {
+    const nearest = e.intersections[0]?.distance ?? Infinity
+    const close = e.intersections.filter((i) => i.distance - nearest < 0.01).map((i) => i.object)
+    return [logoHandle.current].find((handle) => handle?.decal && close.includes(handle.decal)) ?? null
+  }
+  const drag = {
+    onPointerDown: (e: ThreeEvent<PointerEvent>) => {
+      const handle = printUnder(e)
+      if (!handle) return // not on a print: let the camera turn
+      e.stopPropagation()
+      dragging.current = handle
+      pauseControls(true)
+      ;(e.target as Element).setPointerCapture(e.pointerId)
+      document.body.style.cursor = 'grabbing'
+    },
+    onPointerMove: (e: ThreeEvent<PointerEvent>) => {
+      if (!dragging.current) {
+        document.body.style.cursor = printUnder(e) ? 'grab' : ''
+        return
+      }
+      const hit = e.intersections.find((i) => i.object === printMesh)
+      if (hit) dragging.current.moveTo(printMesh.worldToLocal(hit.point.clone()))
+    },
+    onPointerUp: (e: ThreeEvent<PointerEvent>) => {
+      if (!dragging.current) return
+      dragging.current = null
+      pauseControls(false)
+      ;(e.target as Element).releasePointerCapture(e.pointerId)
+      document.body.style.cursor = 'grab'
+    },
+    onPointerOut: () => {
+      if (!dragging.current) document.body.style.cursor = ''
+    },
+  }
+
   return (
-    <group ref={groupRef}>
+    <group ref={groupRef} {...drag}>
       <GltfModel
         url={product.model}
         color={color}
@@ -62,7 +113,8 @@ export function ProductModel({ product, color, sampleLogoUrl }: Props) {
       {printMesh && logoUrl && (
         // Own Suspense, so the product stays visible while the image loads
         <Suspense fallback={null}>
-          <PrintDesign
+          <LogoPrint
+            onDragHandle={setLogoHandle}
             mesh={printMesh}
             imageUrl={logoUrl}
             printType={product.printType}
@@ -73,6 +125,23 @@ export function ProductModel({ product, color, sampleLogoUrl }: Props) {
       )}
     </group>
   )
+}
+
+type LogoPrintProps = {
+  onDragHandle: (handle: DragHandle | null) => void
+  mesh: THREE.Mesh
+  imageUrl: string
+  printType: PrintType
+  printSide: PrintSide
+  transform: LogoTransform
+}
+
+// The user's logo (or the sample design) on the print area; dragging it
+// updates the logo position sliders
+function LogoPrint({ imageUrl, ...props }: LogoPrintProps) {
+  const texture = useTexture(imageUrl)
+  const setLogoTransform = useEditorStore((s) => s.setLogoTransform)
+  return <PrintDesign texture={texture} onMove={setLogoTransform} {...props} />
 }
 
 type MeshInfo = { name: string; area: number }
