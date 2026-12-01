@@ -2,7 +2,11 @@
 // 3D code. Model files live in public/models/ (see scripts/make-models.mjs for
 // the naming rules every model follows).
 
-export type PrintType = 'wrap' | 'full'
+// How the design goes on:
+// - wrap:  a logo on a round product, movable around it (tumblers)
+// - full:  the design covers the whole print area (phone case backs)
+// - place: a logo placed on a flat-ish area, movable and resizable (jersey chest)
+export type PrintType = 'wrap' | 'full' | 'place'
 
 export type Variant = {
   name: string // shown in the editor, e.g. "Coffee 350ml"
@@ -49,6 +53,17 @@ export const products = {
       standard: { name: 'Standard', shortName: 'Standard', model: '/models/phonecase.glb' },
     },
     defaultVariant: 'standard',
+  },
+  jersey: {
+    name: 'Jersey',
+    printArea: 'Front',
+    printType: 'place',
+    colorParts: ['Front', 'Body'],
+    camera: [0, 0.1, 3],
+    variants: {
+      'round-neck': { name: 'Round neck', shortName: 'Round neck', model: '/models/jersey-round-neck.glb' },
+    },
+    defaultVariant: 'round-neck',
   },
 } satisfies Record<string, Product>
 

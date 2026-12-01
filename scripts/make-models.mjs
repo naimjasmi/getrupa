@@ -17,6 +17,8 @@ import { writeFile, mkdir } from 'node:fs/promises'
 import * as THREE from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js'
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 
 // GLTFExporter uses the browser's FileReader to build the binary file.
 // Node doesn't have it, so this is the small part of it the exporter needs.
@@ -33,8 +35,6 @@ const OUT_DIR = new URL('../public/models/', import.meta.url)
 
 const bodyMaterial = () =>
   new THREE.MeshStandardMaterial({ name: 'Body', color: '#e8e4dc', roughness: 0.6 })
-const darkMaterial = (name = 'Lid') =>
-  new THREE.MeshStandardMaterial({ name, color: '#2b2b2b', roughness: 0.4 })
 
 function mesh(name, geometry, material, { position = [0, 0, 0], rotation = [0, 0, 0] } = {}) {
   const m = new THREE.Mesh(geometry, material)
@@ -373,6 +373,139 @@ function phoneCase() {
 }
 
 // ---------------------------------------------------------------------------
+// Jersey: a short-sleeve round-neck jersey with soft volume, like fabric
+// filled out by a body. The front is the print area. The hem stands on y = 0,
+// the front faces +Z.
+
+// The right half of the outline, from the middle of the hem round to the
+// middle of the neckline. The left half is its mirror image.
+function jerseyRightHalf() {
+  const path = new THREE.Path()
+  path.moveTo(0, 0)
+  path.lineTo(0.245, 0) // hem
+  path.quadraticCurveTo(0.258, 0, 0.258, 0.012)
+  path.lineTo(0.262, 0.44) // side seam up to the armpit
+  path.quadraticCurveTo(0.265, 0.47, 0.29, 0.462)
+  path.lineTo(0.385, 0.43) // underside of the sleeve
+  path.lineTo(0.425, 0.555) // sleeve cuff
+  path.lineTo(0.215, 0.69) // top of the sleeve
+  path.quadraticCurveTo(0.2, 0.7, 0.18, 0.705)
+  path.lineTo(0.09, 0.73) // shoulder
+  path.quadraticCurveTo(0.072, 0.672, 0, 0.665) // round neckline
+  return path.getPoints(10)
+}
+
+function jerseyOutline() {
+  const right = jerseyRightHalf()
+  // Mirror for the left half, going back down, skipping the two points that
+  // sit on the centre line (they're already in the right half)
+  const left = right.slice(1, -1).reverse().map((p) => new THREE.Vector2(-p.x, p.y))
+  return [...right, ...left]
+}
+
+function distanceToOutline(point, polygon) {
+  let best = Infinity
+  for (let i = 0; i < polygon.length; i++) {
+    const a = polygon[i]
+    const b = polygon[(i + 1) % polygon.length]
+    const ab = new THREE.Vector2().subVectors(b, a)
+    const t = THREE.MathUtils.clamp(new THREE.Vector2().subVectors(point, a).dot(ab) / ab.lengthSq(), 0, 1)
+    best = Math.min(best, point.distanceTo(new THREE.Vector2().copy(a).addScaledVector(ab, t)))
+  }
+  return best
+}
+
+function jersey() {
+  const outline = jerseyOutline()
+  const edgeThickness = 0.006
+  const puff = 0.05 // how far the fabric bulges out at its fullest
+  const puffDistance = 0.1 // how far in from the edge it reaches full bulge
+
+  // Fill the outline with triangles, then split them evenly into small,
+  // well-shaped ones so the surface can curve smoothly
+  const flat = new THREE.ShapeGeometry(new THREE.Shape(outline))
+  flat.deleteAttribute('normal')
+  flat.deleteAttribute('uv')
+  const fine = mergeVertices(new TessellateModifier(0.024, 12).modify(flat))
+  const base = fine.attributes.position
+
+  // Height of the bulge at each point: a quarter-circle profile from the
+  // edge (zero, meeting the side wall) to full puff further in
+  const bulge = []
+  for (let i = 0; i < base.count; i++) {
+    const p = new THREE.Vector2(base.getX(i), base.getY(i))
+    const d = Math.min(distanceToOutline(p, outline) / puffDistance, 1)
+    bulge.push(puff * Math.sqrt(1 - (1 - d) ** 2))
+  }
+
+  const surface = (name, side, depth) => {
+    const geometry = fine.clone()
+    const position = geometry.attributes.position
+    const uvs = []
+    for (let i = 0; i < position.count; i++) {
+      position.setZ(i, side * (edgeThickness / 2 + bulge[i] * depth))
+      uvs.push(position.getX(i) / 0.86 + 0.5, position.getY(i) / 0.74)
+    }
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
+    // The back faces the other way, so its triangles wind the other way
+    if (side < 0) {
+      const index = geometry.index.array
+      for (let i = 0; i < index.length; i += 3) [index[i + 1], index[i + 2]] = [index[i + 2], index[i + 1]]
+    }
+    geometry.computeVertexNormals()
+    return mesh(name, geometry, fabricMaterial())
+  }
+
+  // The side wall joining front and back all round the outline
+  const edgePositions = []
+  const edgeIndex = []
+  outline.forEach((p) => edgePositions.push(p.x, p.y, edgeThickness / 2, p.x, p.y, -edgeThickness / 2))
+  for (let i = 0; i < outline.length; i++) {
+    const a = i * 2
+    const b = ((i + 1) % outline.length) * 2
+    edgeIndex.push(a, a + 1, b + 1, a, b + 1, b)
+  }
+  const edgeGeometry = new THREE.BufferGeometry()
+  edgeGeometry.setAttribute('position', new THREE.Float32BufferAttribute(edgePositions, 3))
+  edgeGeometry.setIndex(edgeIndex)
+  edgeGeometry.computeVertexNormals()
+  const edgeMaterial = fabricMaterial()
+  edgeMaterial.side = THREE.DoubleSide
+
+  // Ribbed trims: round the neck and at both sleeve cuffs
+  const trim = (name, path) =>
+    mesh(name, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 64, 0.0055, 12), trimMaterial())
+  // The neckline: the last curve of the right half runs from the shoulder
+  // (0.09, 0.73) down to the centre (0, 0.665). Mirror it for the left side,
+  // then come back up the right, so the collar runs shoulder to shoulder.
+  const neckRight = jerseyRightHalf().slice(-11)
+  const neckPath = [
+    ...neckRight.map((p) => new THREE.Vector3(-p.x, p.y, 0)), // left shoulder to centre
+    ...neckRight.slice(0, -1).reverse().map((p) => new THREE.Vector3(p.x, p.y, 0)), // centre to right shoulder
+  ]
+  const cuff = (side) => [new THREE.Vector3(side * 0.385, 0.43, 0), new THREE.Vector3(side * 0.405, 0.4925, 0), new THREE.Vector3(side * 0.425, 0.555, 0)]
+
+  const group = new THREE.Group()
+  group.add(
+    surface('Front', 1, 1),
+    surface('BodyBack', -1, 0.8),
+    mesh('BodyEdge', edgeGeometry, edgeMaterial),
+    trim('Collar', neckPath),
+    trim('CuffRight', cuff(1)),
+    trim('CuffLeft', cuff(-1)),
+  )
+  return group
+}
+
+// Sports fabric: matte with a soft sheen at glancing angles
+const fabricMaterial = () =>
+  new THREE.MeshPhysicalMaterial({
+    name: 'Fabric', color: '#e8e4dc', roughness: 0.85, sheen: 0.6, sheenRoughness: 0.5, sheenColor: '#ffffff',
+  })
+const trimMaterial = () =>
+  new THREE.MeshPhysicalMaterial({ name: 'Trim', color: '#f2f2ee', roughness: 0.9, sheen: 0.4, sheenColor: '#ffffff' })
+
+// ---------------------------------------------------------------------------
 
 const models = {
   // Sizes follow common insulated bottle sizes (7, 14, 18 and 32 oz)
@@ -393,6 +526,7 @@ const models = {
     capRadius: 0.033, capHeight: 0.036, cap: strapCap, label: [0.15, 0.85],
   }),
   'phonecase.glb': phoneCase(),
+  'jersey-round-neck.glb': jersey(),
 }
 
 await mkdir(OUT_DIR, { recursive: true })

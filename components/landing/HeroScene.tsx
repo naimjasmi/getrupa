@@ -9,10 +9,11 @@ import { Lighting, setUpRenderer } from '@/components/scene/Lighting'
 import { FLOOR_Y, ProductModel } from '@/components/scene/ProductModel'
 
 // What the product wears until the visitor tries their own logo: a badge for
-// the tumbler, a full back-panel print for the phone case (fictional brand)
+// the tumbler and jersey, a full back-panel print for the phone case (fictional brand)
 const SAMPLE_DESIGNS: Record<ProductId, string> = {
   tumbler: '/samples/kopi-pagi.svg',
   phoneCase: '/samples/kopi-pagi-case.svg',
+  jersey: '/samples/kopi-pagi.svg',
 }
 
 // The big turning product in the landing hero. Shares the editor's store, so

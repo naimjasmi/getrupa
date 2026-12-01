@@ -79,6 +79,30 @@ function getPlacement(
     }
   }
 
+  if (printType === 'place') {
+    // A logo on the chest: about a fifth of the print area's width by default,
+    // centred left to right and a little above the middle. x and y move it
+    // anywhere on the area.
+    let width = size.x * 0.22
+    let height = width / imageAspect
+    if (height > size.y * 0.3) {
+      height = size.y * 0.3
+      width = height * imageAspect
+    }
+    width *= t.scale
+    height *= t.scale
+    return {
+      position: [
+        center.x + (t.x * size.x) / 2,
+        box.min.y + size.y * 0.62 + (t.y * size.y) / 2,
+        box.max.z,
+      ],
+      rotation: [0, 0, spin],
+      // Deep enough to reach over the whole curve of the fabric
+      scale: [width, height, size.z * 2.5 + 0.05],
+    }
+  }
+
   // 'wrap': a logo at most 45% of the width and 70% of the height by default
   let width = size.x * 0.45
   let height = width / imageAspect

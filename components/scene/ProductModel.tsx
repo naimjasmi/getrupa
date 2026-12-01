@@ -16,8 +16,9 @@ type Props = {
   sampleLogoUrl?: string
 }
 
-// Every model is scaled to this height and stood on the floor at FLOOR_Y,
-// whatever size it was made at. One product fills the frame the same way,
+// Every model is scaled so its height (or its width, if it's wider than tall,
+// like a jersey) is STAGE_HEIGHT, and stood on the floor at FLOOR_Y, whatever
+// size it was made at. One product fills the frame the same way,
 // and the floor shadow always sits under it.
 const STAGE_HEIGHT = 1.6
 export const FLOOR_Y = -0.8
@@ -100,10 +101,10 @@ function GltfModel({ url, color, colorParts }: GltfModelProps) {
 const isColorPart = (mesh: THREE.Object3D, colorParts: string[]) =>
   colorParts.some((part) => mesh.name.startsWith(part))
 
-// Scale the model to STAGE_HEIGHT, centre it, and stand it on the floor
+// Scale the model to fit STAGE_HEIGHT, centre it, and stand it on the floor
 function fitToStage(object: THREE.Object3D) {
   const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3())
-  object.scale.setScalar(STAGE_HEIGHT / size.y)
+  object.scale.setScalar(STAGE_HEIGHT / Math.max(size.y, size.x))
   object.updateMatrixWorld(true)
   const box = new THREE.Box3().setFromObject(object)
   const centre = box.getCenter(new THREE.Vector3())

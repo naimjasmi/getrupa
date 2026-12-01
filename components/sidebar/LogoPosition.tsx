@@ -28,12 +28,21 @@ const FULL_CONTROLS: Control[] = [
   { key: 'rotation', label: 'Rotate', min: -180, max: 180, step: 1 },
 ]
 
+const PLACE_CONTROLS: Control[] = [
+  { key: 'x', label: 'Left and right', min: -1, max: 1, step: 0.01 },
+  { key: 'y', label: 'Up and down', min: -1, max: 1, step: 0.01 },
+  { key: 'scale', label: 'Size', min: 0.3, max: 3, step: 0.01 },
+  { key: 'rotation', label: 'Rotate', min: -180, max: 180, step: 1 },
+]
+
+const CONTROLS = { wrap: WRAP_CONTROLS, full: FULL_CONTROLS, place: PLACE_CONTROLS }
+
 export function LogoPosition() {
   const productId = useEditorStore((s) => s.productId)
   const logoTransform = useEditorStore((s) => s.logoTransform)
   const setLogoTransform = useEditorStore((s) => s.setLogoTransform)
   const resetLogoTransform = useEditorStore((s) => s.resetLogoTransform)
-  const controls = products[productId].printType === 'wrap' ? WRAP_CONTROLS : FULL_CONTROLS
+  const controls = CONTROLS[products[productId].printType]
 
   return (
     <div className="flex flex-col gap-4">

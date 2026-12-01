@@ -8,7 +8,7 @@ const focusRing =
 const steps = [
   {
     title: 'Pick a product',
-    text: 'A 900ml tumbler or a phone case, in the colour you sell.',
+    text: 'A tumbler in four sizes, a phone case or a jersey, in the colour you sell.',
   },
   {
     title: 'Add your logo',
@@ -52,8 +52,8 @@ export default function Home() {
                 See your product before it’s made
               </h1>
               <p className="mt-3 leading-relaxed text-fog/70">
-                Put your logo on a tumbler or phone case and save a photo for your Shopee or TikTok
-                Shop listing. No sign-up, and your images stay on your device.
+                Put your logo on a tumbler, phone case or jersey and save a photo for your Shopee or
+                TikTok Shop listing. No sign-up, and your images stay on your device.
               </p>
               <Link
                 href="/editor"
