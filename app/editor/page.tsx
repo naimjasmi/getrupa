@@ -12,6 +12,7 @@ import { LogoPosition } from '@/components/sidebar/LogoPosition'
 import { LightingPicker } from '@/components/sidebar/LightingPicker'
 import { LogoUpload } from '@/components/sidebar/LogoUpload'
 import { ProductPicker } from '@/components/sidebar/ProductPicker'
+import { TextLayer } from '@/components/sidebar/TextLayer'
 import { backgroundStyle } from '@/lib/scene-options'
 import { useEditorStore } from '@/lib/store'
 
@@ -76,6 +77,11 @@ export default function EditorPage() {
               <LogoPosition />
             </section>
           )}
+
+          <section className="flex flex-col gap-2">
+            <h2 className="text-sm font-medium text-neutral-600">Text</h2>
+            <TextLayer />
+          </section>
 
           <section className="flex flex-col gap-2">
             <h2 className="text-sm font-medium text-neutral-600">Colour</h2>

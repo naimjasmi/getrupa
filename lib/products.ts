@@ -67,6 +67,10 @@ export const products = {
 
 export type ProductId = keyof typeof products
 
+// Text is always a placed line: on products whose logo covers the whole
+// print area ('full'), text is placed instead of stretched to cover it
+export const textPrintType = (printType: PrintType): PrintType => (printType === 'full' ? 'place' : printType)
+
 // Everything the 3D scene needs to show one product: a built-in product's
 // chosen size, or the user's own uploaded model (see lib/active-product.ts)
 export type ActiveProduct = {

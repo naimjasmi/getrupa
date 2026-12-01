@@ -5,10 +5,11 @@ import * as THREE from 'three'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { useGLTF, useTexture } from '@react-three/drei'
 import { guessCustomSetup } from '@/lib/active-product'
-import type { ActiveProduct, PrintSide, PrintType } from '@/lib/products'
+import { textPrintType, type ActiveProduct, type PrintSide, type PrintType } from '@/lib/products'
 import { useEditorStore, type LogoTransform } from '@/lib/store'
 import { FINISH_STRENGTH, finishTexture, type Finish } from './surfaceFinish'
 import { PrintDesign, type DragHandle } from './PrintDesign'
+import { useTextTexture } from './textTexture'
 
 type Props = {
   product: ActiveProduct
@@ -56,6 +57,10 @@ export function ProductModel({ product, color, sampleLogoUrl }: Props) {
   const setLogoHandle = useCallback((handle: DragHandle | null) => {
     logoHandle.current = handle
   }, [])
+  const textHandle = useRef<DragHandle | null>(null)
+  const setTextHandle = useCallback((handle: DragHandle | null) => {
+    textHandle.current = handle
+  }, [])
   const dragging = useRef<DragHandle | null>(null)
   const getState = useThree((s) => s.get)
   const pauseControls = (paused: boolean) => {
@@ -68,7 +73,11 @@ export function ProductModel({ product, color, sampleLogoUrl }: Props) {
   const printUnder = (e: ThreeEvent<PointerEvent>) => {
     const nearest = e.intersections[0]?.distance ?? Infinity
     const close = e.intersections.filter((i) => i.distance - nearest < 0.01).map((i) => i.object)
-    return [logoHandle.current].find((handle) => handle?.decal && close.includes(handle.decal)) ?? null
+    // Text is checked first: it's printed on top of the logo
+    return (
+      [textHandle.current, logoHandle.current].find((handle) => handle?.decal && close.includes(handle.decal)) ??
+      null
+    )
   }
   const drag = {
     onPointerDown: (e: ThreeEvent<PointerEvent>) => {
@@ -123,8 +132,29 @@ export function ProductModel({ product, color, sampleLogoUrl }: Props) {
           />
         </Suspense>
       )}
+
+      {printMesh && (
+        <TextPrint
+          onDragHandle={setTextHandle}
+          mesh={printMesh}
+          printType={textPrintType(product.printType)}
+          printSide={product.printSide}
+        />
+      )}
     </group>
   )
+}
+
+type TextPrintProps = Omit<LogoPrintProps, 'imageUrl' | 'transform'>
+
+// The user's text, printed on top of the logo; dragging it updates the
+// text position sliders
+function TextPrint(props: TextPrintProps) {
+  const text = useEditorStore((s) => s.text)
+  const setTextTransform = useEditorStore((s) => s.setTextTransform)
+  const texture = useTextTexture(text.content, text.font, text.color)
+  if (!texture) return null
+  return <PrintDesign texture={texture} transform={text.transform} onMove={setTextTransform} layer={1} {...props} />
 }
 
 type LogoPrintProps = {

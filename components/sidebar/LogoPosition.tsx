@@ -3,6 +3,7 @@
 import { Slider } from '@/components/ui/slider'
 import { Button } from '@/components/ui/button'
 import { useActiveProduct } from '@/lib/active-product'
+import type { PrintType } from '@/lib/products'
 import { useEditorStore, type LogoTransform } from '@/lib/store'
 
 type Control = {
@@ -37,37 +38,50 @@ const PLACE_CONTROLS: Control[] = [
 
 const CONTROLS = { wrap: WRAP_CONTROLS, full: FULL_CONTROLS, place: PLACE_CONTROLS }
 
-export function LogoPosition() {
+type Props = {
+  // Used to tell this print's sliders apart from another's
+  id: string
+  transform: LogoTransform
+  onChange: (changes: Partial<LogoTransform>) => void
+  onReset: () => void
+  // Text uses its own print type on some products (see textPrintType)
+  printType?: PrintType
+}
+
+// Position sliders for a print on the product: the logo, or the text
+export function PrintPosition({ id, transform, onChange, onReset, printType }: Props) {
   const product = useActiveProduct()
-  const logoTransform = useEditorStore((s) => s.logoTransform)
-  const setLogoTransform = useEditorStore((s) => s.setLogoTransform)
-  const resetLogoTransform = useEditorStore((s) => s.resetLogoTransform)
   if (!product) return null
-  const controls = CONTROLS[product.printType]
+  const controls = CONTROLS[printType ?? product.printType]
 
   return (
     <div className="flex flex-col gap-4">
       {controls.map((control) => (
         <div key={control.key} className="flex flex-col gap-2">
-          <span id={`logo-${control.key}`} className="text-sm text-neutral-700">
+          <span id={`${id}-${control.key}`} className="text-sm text-neutral-700">
             {control.label}
           </span>
           <Slider
-            aria-labelledby={`logo-${control.key}`}
+            aria-labelledby={`${id}-${control.key}`}
             min={control.min}
             max={control.max}
             step={control.step}
             // Pass an array: a single number makes this slider draw two handles
-            value={[logoTransform[control.key]]}
-            onValueChange={(value) =>
-              setLogoTransform({ [control.key]: Array.isArray(value) ? value[0] : value })
-            }
+            value={[transform[control.key]]}
+            onValueChange={(value) => onChange({ [control.key]: Array.isArray(value) ? value[0] : value })}
           />
         </div>
       ))}
-      <Button variant="outline" size="sm" className="self-start" onClick={resetLogoTransform}>
+      <Button variant="outline" size="sm" className="self-start" onClick={onReset}>
         Reset position
       </Button>
     </div>
   )
+}
+
+export function LogoPosition() {
+  const transform = useEditorStore((s) => s.logoTransform)
+  const onChange = useEditorStore((s) => s.setLogoTransform)
+  const onReset = useEditorStore((s) => s.resetLogoTransform)
+  return <PrintPosition id="logo" transform={transform} onChange={onChange} onReset={onReset} />
 }

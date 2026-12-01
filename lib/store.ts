@@ -15,6 +15,20 @@ export type LogoTransform = {
 }
 
 export const DEFAULT_LOGO_TRANSFORM: LogoTransform = { x: 0, y: 0, scale: 1, rotation: 0 }
+// Text starts a little below the middle, under the logo, and wider than a
+// logo would be (a line of text needs the width to be readable)
+export const DEFAULT_TEXT_TRANSFORM: LogoTransform = { x: 0, y: -0.5, scale: 1.6, rotation: 0 }
+
+export type TextFont = 'bold' | 'serif' | 'typewriter'
+
+// A line of text printed on the product (a shop name, a tagline).
+// Empty content means no text.
+export type TextLayer = {
+  content: string
+  font: TextFont
+  color: string
+  transform: LogoTransform
+}
 
 // A 3D model the user uploaded. Like their logo, it's a blob: URL and never
 // leaves their device. The mesh list is filled in once it has loaded.
@@ -40,6 +54,7 @@ type EditorState = {
   // leaves the user's device.
   logoUrl: string | null
   logoTransform: LogoTransform
+  text: TextLayer
   // Behind the product, in the editor and in exported images
   background: Background
   lighting: LightingId
@@ -62,6 +77,9 @@ type EditorState = {
   setBackgroundPhoto: (file: File) => void
   setLighting: (lighting: LightingId) => void
   resetLogoTransform: () => void
+  setText: (changes: Partial<Omit<TextLayer, 'transform'>>) => void
+  setTextTransform: (changes: Partial<LogoTransform>) => void
+  resetTextTransform: () => void
   turnProduct: (degrees: number) => void
   setView: (preset: ViewPreset) => void
   setExportRatio: (ratio: ExportRatio) => void
@@ -76,6 +94,7 @@ export const useEditorStore = create<EditorState>()(
       productColor: '#e8e4dc',
       logoUrl: null,
       logoTransform: DEFAULT_LOGO_TRANSFORM,
+      text: { content: '', font: 'bold', color: '#1f2430', transform: DEFAULT_TEXT_TRANSFORM },
       background: { type: 'solid', color: '#dde3ea' }, // the `sweep` brand colour
       lighting: 'studio',
       productTurn: 0,
@@ -130,6 +149,10 @@ export const useEditorStore = create<EditorState>()(
       },
       setLogoTransform: (changes) => set((s) => ({ logoTransform: { ...s.logoTransform, ...changes } })),
       resetLogoTransform: () => set({ logoTransform: DEFAULT_LOGO_TRANSFORM }),
+      setText: (changes) => set((s) => ({ text: { ...s.text, ...changes } })),
+      setTextTransform: (changes) =>
+        set((s) => ({ text: { ...s.text, transform: { ...s.text.transform, ...changes } } })),
+      resetTextTransform: () => set((s) => ({ text: { ...s.text, transform: DEFAULT_TEXT_TRANSFORM } })),
       setBackground: (background) => {
         // Leaving the photo behind: free it and forget the saved file
         const old = get().background
@@ -163,6 +186,7 @@ export const useEditorStore = create<EditorState>()(
         variantId: s.variantId,
         productColor: s.productColor,
         logoTransform: s.logoTransform,
+        text: s.text,
         // A photo's blob: URL only lives as long as the page; the file is in
         // IndexedDB and gets a new URL on restore
         background: s.background.type === 'photo' ? { type: 'photo', url: '' } : s.background,
