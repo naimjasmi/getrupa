@@ -32,12 +32,12 @@ export const products = {
     colorParts: ['Body', 'Label'],
     camera: [0, 0.5, 3],
     variants: {
-      'coffee-350': { name: 'Coffee 350ml', shortName: '350ml', model: '/models/tumbler-coffee-350.glb' },
-      'slim-470': { name: 'Slim 470ml', shortName: '470ml', model: '/models/tumbler-slim-470.glb' },
-      'handle-710': { name: 'Handle 710ml', shortName: '710ml', model: '/models/tumbler-handle-710.glb' },
-      'classic-900': { name: 'Classic 900ml', shortName: '900ml', model: '/models/tumbler-classic-900.glb' },
+      'mini-200': { name: 'Mini 200ml', shortName: '200ml', model: '/models/tumbler-mini-200.glb' },
+      'kids-410': { name: 'Kids 410ml', shortName: '410ml', model: '/models/tumbler-kids-410.glb' },
+      'slim-530': { name: 'Slim 530ml', shortName: '530ml', model: '/models/tumbler-slim-530.glb' },
+      'large-950': { name: 'Large 950ml', shortName: '950ml', model: '/models/tumbler-large-950.glb' },
     },
-    defaultVariant: 'classic-900',
+    defaultVariant: 'large-950',
   },
   phoneCase: {
     name: 'Phone case',

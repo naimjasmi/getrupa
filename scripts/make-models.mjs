@@ -45,104 +45,113 @@ function mesh(name, geometry, material, { position = [0, 0, 0], rotation = [0, 0
 }
 
 // ---------------------------------------------------------------------------
-// Tumblers
+// Tumblers: insulated bottles with straight sides, a rounded shoulder and a cap
 
-// A tapered cup body split into three stacked open tubes, so the middle one
-// can be the print area. Radii follow one line from base to top, so the
-// sections join with no step or seam.
-function tumblerBody({ height, baseRadius, topRadius, label: [from, to] }) {
-  const radiusAt = (y) => baseRadius + (y / height) * (topRadius - baseRadius)
-  const section = (name, y0, y1) =>
-    mesh(
-      name,
-      new THREE.CylinderGeometry(radiusAt(y1), radiusAt(y0), y1 - y0, 64, 1, true),
-      bodyMaterial(),
-      { position: [0, (y0 + y1) / 2, 0] },
-    )
-  const labelBottom = height * from
-  const labelTop = height * to
+const rubberMaterial = () =>
+  new THREE.MeshStandardMaterial({ name: 'Rubber', color: '#1c1c1c', roughness: 0.75 })
+const metalMaterial = () =>
+  new THREE.MeshStandardMaterial({ name: 'Metal', color: '#a3a3a3', roughness: 0.3, metalness: 0.9 })
 
-  return {
-    radiusAt,
-    meshes: [
-      section('BodyLower', 0, labelBottom),
-      section('Label', labelBottom, labelTop),
-      section('BodyUpper', labelTop, height),
-      mesh('BodyBase', new THREE.CircleGeometry(baseRadius, 64), bodyMaterial(), {
-        rotation: [Math.PI / 2, 0, 0], // faces down
-      }),
-    ],
+// Points along a quarter ellipse, for rounded edges in lathe profiles.
+// Goes from (x0, y0) to (x1, y1), leaving the first point vertically.
+function quarter(x0, y0, x1, y1, steps = 12) {
+  const points = []
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * (Math.PI / 2)
+    points.push(new THREE.Vector2(x1 + (x0 - x1) * Math.cos(a), y0 + (y1 - y0) * Math.sin(a)))
   }
+  return points
 }
 
-// Classic tumbler: flat lid with a raised cap
-function flipLid(height, topRadius) {
+const lathe = (points) => new THREE.LatheGeometry(points, 64)
+
+// The rounded edge where the base meets the wall: a quarter circle from the
+// flat base (leaving horizontally) up to the wall (arriving vertically)
+function bottomEdge(radius, edge, steps = 8) {
+  const points = []
+  for (let i = 0; i <= steps; i++) {
+    const a = -Math.PI / 2 + (i / steps) * (Math.PI / 2)
+    points.push(new THREE.Vector2(radius - edge + edge * Math.cos(a), edge + edge * Math.sin(a)))
+  }
+  return points
+}
+
+// The bottle body, standing on y = 0:
+// - BodyBottom: flat base with a rounded edge
+// - BodyLower, Label, BodyUpper: the straight wall in three open tubes, so the
+//   middle one can be the print area (same radius, so no seams)
+// - BodyShoulder: curves in from the wall to the neck
+function bottleBody({ radius, wallHeight, neckRadius, shoulderHeight, label: [from, to] }) {
+  const edge = 0.006
+  const wall = (name, y0, y1) =>
+    mesh(name, new THREE.CylinderGeometry(radius, radius, y1 - y0, 64, 1, true), bodyMaterial(), {
+      position: [0, (y0 + y1) / 2, 0],
+    })
+  const labelBottom = edge + (wallHeight - edge) * from
+  const labelTop = edge + (wallHeight - edge) * to
+  const neckTop = wallHeight + shoulderHeight
+
   return [
-    mesh('Lid', new THREE.CylinderGeometry(topRadius * 1.03, topRadius * 1.03, 0.02, 64), darkMaterial(), {
-      position: [0, height + 0.01, 0],
+    mesh(
+      'BodyBottom',
+      lathe([new THREE.Vector2(0, 0), ...bottomEdge(radius, edge)]),
+      bodyMaterial(),
+    ),
+    wall('BodyLower', edge, labelBottom),
+    wall('Label', labelBottom, labelTop),
+    wall('BodyUpper', labelTop, wallHeight),
+    mesh('BodyShoulder', lathe([...quarter(radius, wallHeight, neckRadius, neckTop)]), bodyMaterial()),
+  ]
+}
+
+// A cap with a rounded top edge, sitting on the neck at `y`
+function capShape(capRadius, capHeight, y) {
+  const fillet = 0.006
+  return lathe([
+    new THREE.Vector2(capRadius, y),
+    ...quarter(capRadius, y + capHeight - fillet, capRadius - fillet, y + capHeight),
+    new THREE.Vector2(0, y + capHeight),
+  ])
+}
+
+// Flat cap with metal lugs on both sides and a rubber carry loop that arcs
+// over the top
+function strapCap(capRadius, capHeight, y) {
+  const lugY = y + capHeight * 0.45
+  // Wide enough to clear the cap's sides on the way up
+  const strapRadius = capRadius + 0.008
+  return [
+    mesh('Cap', capShape(capRadius, capHeight, y), rubberMaterial()),
+    mesh('CapLugs', new THREE.CylinderGeometry(0.0045, 0.0045, capRadius * 2 + 0.016, 24), metalMaterial(), {
+      position: [0, lugY, 0],
+      rotation: [0, 0, Math.PI / 2],
     }),
-    mesh('LidCap', new THREE.CylinderGeometry(0.015, 0.017, 0.018, 48), darkMaterial(), {
-      position: [0, height + 0.029, 0],
+    mesh('Strap', new THREE.TorusGeometry(strapRadius, 0.0045, 12, 64, Math.PI), rubberMaterial(), {
+      position: [0, lugY, 0], // a half ring from lug to lug, over the top
     }),
   ]
 }
 
-// Coffee cup: a ring with a domed top and a small sip spout at the back
-function sipLid(height, topRadius) {
+// Kids cap: a short cap with a fold-up straw spout and a carry loop on top
+function strawCap(capRadius, capHeight, y) {
+  const top = y + capHeight
   return [
-    mesh('Lid', new THREE.CylinderGeometry(topRadius * 1.04, topRadius * 1.02, 0.012, 64), darkMaterial(), {
-      position: [0, height + 0.006, 0],
+    mesh('Cap', capShape(capRadius, capHeight, y), rubberMaterial()),
+    mesh('Spout', new RoundedBoxGeometry(0.016, 0.034, 0.014, 3, 0.006), rubberMaterial(), {
+      position: [-capRadius * 0.35, top + 0.013, capRadius * 0.2],
+      rotation: [0.45, 0, 0.35],
     }),
-    mesh('LidDome', new THREE.CylinderGeometry(topRadius * 0.72, topRadius * 0.98, 0.012, 64), darkMaterial(), {
-      position: [0, height + 0.018, 0],
-    }),
-    mesh('LidSpout', new RoundedBoxGeometry(0.02, 0.008, 0.012, 2, 0.003), darkMaterial(), {
-      position: [0, height + 0.026, -topRadius * 0.62],
+    mesh('CapLoop', new THREE.TorusGeometry(0.011, 0.0035, 12, 32, Math.PI), rubberMaterial(), {
+      position: [capRadius * 0.35, top, -capRadius * 0.1],
+      rotation: [0, Math.PI / 2, 0],
     }),
   ]
 }
 
-// Slim tumbler: flat lid with a sliding drink opening
-function slideLid(height, topRadius) {
-  return [
-    mesh('Lid', new THREE.CylinderGeometry(topRadius * 1.02, topRadius * 1.02, 0.02, 64), darkMaterial(), {
-      position: [0, height + 0.01, 0],
-    }),
-    mesh('LidSlider', new RoundedBoxGeometry(0.024, 0.006, 0.014, 2, 0.003), darkMaterial(), {
-      position: [0, height + 0.023, -topRadius * 0.45],
-    }),
-  ]
-}
-
-// Handle tumbler: lid with a straw
-function strawLid(height, topRadius) {
-  return [
-    mesh('Lid', new THREE.CylinderGeometry(topRadius * 1.04, topRadius * 1.04, 0.018, 64), darkMaterial(), {
-      position: [0, height + 0.009, 0],
-    }),
-    mesh('Straw', new THREE.CylinderGeometry(0.0035, 0.0035, 0.09, 16), darkMaterial('Straw'), {
-      position: [topRadius * 0.25, height + 0.045, 0],
-      rotation: [0, 0, -0.12],
-    }),
-  ]
-}
-
-// A C-shaped handle on the right side (+X), clear of the logo on the front
-function handle(radiusAt, centreY) {
-  const size = 0.042
-  return mesh(
-    'BodyHandle',
-    new THREE.TorusGeometry(size, 0.0075, 16, 48, Math.PI),
-    bodyMaterial(),
-    { position: [radiusAt(centreY) - 0.004, centreY, 0], rotation: [0, 0, -Math.PI / 2] },
-  )
-}
-
-function tumbler({ height, baseRadius, topRadius, label, lid, withHandle = false }) {
+function bottle({ radius, wallHeight, neckRadius, shoulderHeight, capRadius, capHeight, cap, label }) {
   const group = new THREE.Group()
-  const body = tumblerBody({ height, baseRadius, topRadius, label })
-  group.add(...body.meshes, ...lid(height, topRadius))
-  if (withHandle) group.add(handle(body.radiusAt, height * 0.55))
+  group.add(...bottleBody({ radius, wallHeight, neckRadius, shoulderHeight, label }))
+  group.add(...cap(capRadius, capHeight, wallHeight + shoulderHeight - 0.002))
   return group
 }
 
@@ -175,17 +184,22 @@ function phoneCase() {
 // ---------------------------------------------------------------------------
 
 const models = {
-  'tumbler-coffee-350.glb': tumbler({
-    height: 0.12, baseRadius: 0.032, topRadius: 0.041, label: [0.2, 0.75], lid: sipLid,
+  // Sizes follow common insulated bottle sizes (7, 14, 18 and 32 oz)
+  'tumbler-mini-200.glb': bottle({
+    radius: 0.04, wallHeight: 0.085, neckRadius: 0.036, shoulderHeight: 0.01,
+    capRadius: 0.038, capHeight: 0.03, cap: strapCap, label: [0.15, 0.85],
   }),
-  'tumbler-slim-470.glb': tumbler({
-    height: 0.19, baseRadius: 0.034, topRadius: 0.037, label: [0.2, 0.8], lid: slideLid,
+  'tumbler-kids-410.glb': bottle({
+    radius: 0.037, wallHeight: 0.13, neckRadius: 0.034, shoulderHeight: 0.01,
+    capRadius: 0.036, capHeight: 0.024, cap: strawCap, label: [0.15, 0.85],
   }),
-  'tumbler-handle-710.glb': tumbler({
-    height: 0.2, baseRadius: 0.034, topRadius: 0.047, label: [0.25, 0.7], lid: strawLid, withHandle: true,
+  'tumbler-slim-530.glb': bottle({
+    radius: 0.037, wallHeight: 0.185, neckRadius: 0.034, shoulderHeight: 0.012,
+    capRadius: 0.036, capHeight: 0.034, cap: strapCap, label: [0.15, 0.85],
   }),
-  'tumbler-classic-900.glb': tumbler({
-    height: 0.23, baseRadius: 0.036, topRadius: 0.046, label: [0.28, 0.72], lid: flipLid,
+  'tumbler-large-950.glb': bottle({
+    radius: 0.046, wallHeight: 0.19, neckRadius: 0.031, shoulderHeight: 0.035,
+    capRadius: 0.033, capHeight: 0.036, cap: strapCap, label: [0.15, 0.85],
   }),
   'phonecase.glb': phoneCase(),
 }
