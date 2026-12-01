@@ -168,9 +168,9 @@ const ms: Dictionary = {
   resetPosition: 'Set semula kedudukan',
   language: 'Bahasa',
 
-  heroTitle: 'Tengok rupa produk sebelum siap dibuat',
+  heroTitle: 'Tengok rupa produk anda sebelum cetak',
   heroBody:
-    'Letak logo anda pada tumbler atau casing telefon, lepas tu simpan gambarnya untuk listing Shopee atau TikTok Shop. Tak perlu daftar akaun, dan gambar anda tak keluar dari peranti anda.',
+    'Letak logo anda pada tumbler atau casing telefon, dan dapatkan gambar produk yang cantik untuk listing Shopee atau TikTok Shop. Tak perlu daftar, dan semua gambar kekal dalam telefon atau komputer anda.',
   makeMockup: 'Buat mockup',
   tryYourLogo: 'Cuba dengan logo anda',
   changeLogo: 'Tukar logo',
