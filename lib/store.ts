@@ -1,4 +1,6 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import { loadFile, saveFile } from './file-store'
 import { products, type PrintSide, type PrintType, type ProductId } from './products'
 import type { Background, LightingId } from './scene-options'
 
@@ -59,66 +61,117 @@ type EditorState = {
   resetView: () => void
 }
 
-export const useEditorStore = create<EditorState>()((set, get) => ({
-  productId: 'tumbler',
-  customModel: null,
-  variantId: products.tumbler.defaultVariant,
-  productColor: '#e8e4dc',
-  logoUrl: null,
-  logoTransform: DEFAULT_LOGO_TRANSFORM,
-  background: { type: 'solid', color: '#dde3ea' }, // the `sweep` brand colour
-  lighting: 'studio',
-  productTurn: 0,
-  viewResetCount: 0,
-
-  setProductId: (productId) =>
-    set(
-      productId === 'custom'
-        ? { productId, productTurn: 0 }
-        : { productId, variantId: products[productId].defaultVariant, productTurn: 0 },
-    ),
-  setCustomModel: (file) => {
-    const old = get().customModel
-    if (old) URL.revokeObjectURL(old.url)
-    if (!file) {
-      // Back to a built-in product if the model being shown is removed
-      set((s) => ({
-        customModel: null,
-        ...(s.productId === 'custom'
-          ? { productId: 'tumbler' as const, variantId: products.tumbler.defaultVariant }
-          : {}),
-      }))
-      return
-    }
-    set({
-      productId: 'custom',
+export const useEditorStore = create<EditorState>()(
+  persist(
+    (set, get) => ({
+      productId: 'tumbler',
+      customModel: null,
+      variantId: products.tumbler.defaultVariant,
+      productColor: '#e8e4dc',
+      logoUrl: null,
+      logoTransform: DEFAULT_LOGO_TRANSFORM,
+      background: { type: 'solid', color: '#dde3ea' }, // the `sweep` brand colour
+      lighting: 'studio',
       productTurn: 0,
-      customModel: {
-        url: URL.createObjectURL(file),
-        fileName: file.name,
-        meshes: null,
-        printArea: null,
-        printType: 'place',
-        printSide: 0,
-        colorParts: [],
-        error: null,
+      viewResetCount: 0,
+
+      setProductId: (productId) =>
+        set(
+          productId === 'custom'
+            ? { productId, productTurn: 0 }
+            : { productId, variantId: products[productId].defaultVariant, productTurn: 0 },
+        ),
+      setCustomModel: (file) => {
+        const old = get().customModel
+        if (old?.url) URL.revokeObjectURL(old.url)
+        saveFile('model', file)
+        if (!file) {
+          // Back to a built-in product if the model being shown is removed
+          set((s) => ({
+            customModel: null,
+            ...(s.productId === 'custom'
+              ? { productId: 'tumbler' as const, variantId: products.tumbler.defaultVariant }
+              : {}),
+          }))
+          return
+        }
+        set({
+          productId: 'custom',
+          productTurn: 0,
+          customModel: {
+            url: URL.createObjectURL(file),
+            fileName: file.name,
+            meshes: null,
+            printArea: null,
+            printType: 'place',
+            printSide: 0,
+            colorParts: [],
+            error: null,
+          },
+        })
       },
-    })
-  },
-  updateCustomModel: (changes) =>
-    set((s) => (s.customModel ? { customModel: { ...s.customModel, ...changes } } : {})),
-  setVariantId: (variantId) => set({ variantId, productTurn: 0 }),
-  setProductColor: (productColor) => set({ productColor }),
-  setLogo: (file) => {
-    // Free the memory held by the previous upload
-    const old = get().logoUrl
-    if (old) URL.revokeObjectURL(old)
-    set({ logoUrl: file ? URL.createObjectURL(file) : null })
-  },
-  setLogoTransform: (changes) => set((s) => ({ logoTransform: { ...s.logoTransform, ...changes } })),
-  resetLogoTransform: () => set({ logoTransform: DEFAULT_LOGO_TRANSFORM }),
-  setBackground: (background) => set({ background }),
-  setLighting: (lighting) => set({ lighting }),
-  turnProduct: (degrees) => set((s) => ({ productTurn: s.productTurn + degrees })),
-  resetView: () => set((s) => ({ productTurn: 0, viewResetCount: s.viewResetCount + 1 })),
-}))
+      updateCustomModel: (changes) =>
+        set((s) => (s.customModel ? { customModel: { ...s.customModel, ...changes } } : {})),
+      setVariantId: (variantId) => set({ variantId, productTurn: 0 }),
+      setProductColor: (productColor) => set({ productColor }),
+      setLogo: (file) => {
+        // Free the memory held by the previous upload
+        const old = get().logoUrl
+        if (old) URL.revokeObjectURL(old)
+        set({ logoUrl: file ? URL.createObjectURL(file) : null })
+        saveFile('logo', file)
+      },
+      setLogoTransform: (changes) => set((s) => ({ logoTransform: { ...s.logoTransform, ...changes } })),
+      resetLogoTransform: () => set({ logoTransform: DEFAULT_LOGO_TRANSFORM }),
+      setBackground: (background) => set({ background }),
+      setLighting: (lighting) => set({ lighting }),
+      turnProduct: (degrees) => set((s) => ({ productTurn: s.productTurn + degrees })),
+      resetView: () => set((s) => ({ productTurn: 0, viewResetCount: s.viewResetCount + 1 })),
+    }),
+    {
+      // Settings are saved in localStorage; files go to IndexedDB (see
+      // restoreSession). Loaded after the first render (skipHydration), so
+      // the server-rendered page and the browser agree.
+      name: 'rupa-editor',
+      version: 1,
+      skipHydration: true,
+      partialize: (s) => ({
+        productId: s.productId,
+        variantId: s.variantId,
+        productColor: s.productColor,
+        logoTransform: s.logoTransform,
+        background: s.background,
+        lighting: s.lighting,
+        // The file itself is in IndexedDB; its blob: URL only lives as long
+        // as the page, so it's made again on restore
+        customModel: s.customModel ? { ...s.customModel, url: '', error: null } : null,
+      }),
+      // Saved data from an older version may name a product that no longer
+      // exists; fall back to the default then
+      merge: (saved, current) => {
+        const next = { ...current, ...(saved as Partial<EditorState>) }
+        if (next.productId !== 'custom' && !(next.productId in products)) {
+          next.productId = 'tumbler'
+          next.variantId = products.tumbler.defaultVariant
+        }
+        return next
+      },
+    },
+  ),
+)
+
+// Bring back the last session: settings from localStorage, then the logo
+// and the user's model from IndexedDB. Called once when the app starts.
+export async function restoreSession() {
+  await useEditorStore.persist.rehydrate()
+  const [logo, model] = await Promise.all([loadFile('logo'), loadFile('model')])
+  const { customModel, productId } = useEditorStore.getState()
+  useEditorStore.setState({
+    logoUrl: logo ? URL.createObjectURL(logo) : null,
+    customModel: customModel && model ? { ...customModel, url: URL.createObjectURL(model) } : null,
+    // The model file is gone (cleared storage): show a built-in product
+    ...(productId === 'custom' && !model
+      ? { productId: 'tumbler' as const, variantId: products.tumbler.defaultVariant }
+      : {}),
+  })
+}
