@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { Box } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { productIds, products, type Product } from '@/lib/products'
+import { useT } from '@/lib/i18n'
 import { useEditorStore } from '@/lib/store'
 
 // Biggest model file we accept; larger ones are slow to open on phones
@@ -20,6 +21,7 @@ export function ProductPicker() {
   const setCustomModel = useEditorStore((s) => s.setCustomModel)
   const inputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
+  const t = useT()
 
   const product: Product | null = productId === 'custom' ? null : products[productId]
   const variants = product ? Object.entries(product.variants) : []
@@ -34,7 +36,7 @@ export function ProductPicker() {
             aria-pressed={id === productId}
             onClick={() => setProductId(id)}
           >
-            {products[id].name}
+            {t.products[id]}
           </Button>
         ))}
         <Button
@@ -44,7 +46,7 @@ export function ProductPicker() {
           onClick={() => (hasCustomModel ? setProductId('custom') : inputRef.current?.click())}
         >
           <Box aria-hidden />
-          Your 3D model
+          {t.yourModel3d}
         </Button>
       </div>
 
@@ -59,11 +61,11 @@ export function ProductPicker() {
           e.target.value = '' // lets the same file be picked again
           if (!file) return
           if (!file.name.toLowerCase().endsWith('.glb')) {
-            setError('Use a .glb file. Most 3D apps, like Blender, can export one.')
+            setError(t.modelNotGlb)
             return
           }
           if (file.size > MAX_MODEL_MB * 1024 * 1024) {
-            setError(`That file is over ${MAX_MODEL_MB} MB. Try exporting it smaller.`)
+            setError(t.modelTooBig(MAX_MODEL_MB))
             return
           }
           setError(null)
@@ -73,7 +75,7 @@ export function ProductPicker() {
       {error && <p className="text-xs text-red-700">{error}</p>}
 
       {variants.length > 1 && (
-        <div role="group" aria-label={`${product.name} size`} className="grid grid-cols-2 gap-1.5">
+        <div role="group" aria-label={t.sizeOf(t.products[productId])} className="grid grid-cols-2 gap-1.5">
           {variants.map(([id, variant]) => (
             <Button
               key={id}
@@ -83,7 +85,7 @@ export function ProductPicker() {
               className="justify-start"
               onClick={() => setVariantId(id)}
             >
-              {variant.name}
+              {t.variants[id] ?? variant.name}
             </Button>
           ))}
         </div>

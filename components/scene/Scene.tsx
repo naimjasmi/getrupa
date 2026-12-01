@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { CameraControls, CameraControlsImpl, ContactShadows, PerspectiveCamera } from '@react-three/drei'
 import { useActiveProduct } from '@/lib/active-product'
+import { useT } from '@/lib/i18n'
 import { useEditorStore } from '@/lib/store'
 import { presetAngles } from '@/lib/views'
 import { ExportHandle } from './ExportHandle'
@@ -20,6 +21,7 @@ export function Scene() {
   const productColor = useEditorStore((s) => s.productColor)
   const lighting = useEditorStore((s) => s.lighting)
   const updateCustomModel = useEditorStore((s) => s.updateCustomModel)
+  const t = useT()
   const camera = product?.camera ?? DEFAULT_CAMERA
   // Changing the key remounts the camera and controls, which puts them back
   // at the product's starting position when the product changes
@@ -62,9 +64,7 @@ export function Scene() {
               key={product.model}
               onError={() => {
                 if (product.isCustom) {
-                  updateCustomModel({
-                    error: 'This file couldn’t be opened as a 3D model. Try exporting it as .glb again.',
-                  })
+                  updateCustomModel({ error: t.modelFailed })
                 }
               }}
             >

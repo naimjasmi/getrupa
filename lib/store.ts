@@ -5,6 +5,8 @@ import { products, type PrintSide, type PrintType, type ProductId } from './prod
 import type { Background, LightingId } from './scene-options'
 import type { ExportRatio, ViewPreset } from './views'
 
+export type Lang = 'en' | 'ms'
+
 // Where the logo sits on the print area. All values are relative, so the same
 // settings work on any product size.
 export type LogoTransform = {
@@ -65,6 +67,8 @@ type EditorState = {
   viewRequest: { preset: ViewPreset; count: number }
   // Shape of downloaded photos
   exportRatio: ExportRatio
+  // Interface language: English or Bahasa Melayu
+  lang: Lang
 
   setProductId: (id: ProductId | 'custom') => void
   setCustomModel: (file: File | null) => void
@@ -83,6 +87,7 @@ type EditorState = {
   turnProduct: (degrees: number) => void
   setView: (preset: ViewPreset) => void
   setExportRatio: (ratio: ExportRatio) => void
+  setLang: (lang: Lang) => void
 }
 
 export const useEditorStore = create<EditorState>()(
@@ -100,6 +105,7 @@ export const useEditorStore = create<EditorState>()(
       productTurn: 0,
       viewRequest: { preset: 'front', count: 0 },
       exportRatio: '1:1',
+      lang: 'en',
 
       setProductId: (productId) =>
         set(
@@ -173,6 +179,7 @@ export const useEditorStore = create<EditorState>()(
       setView: (preset) =>
         set((s) => ({ productTurn: 0, viewRequest: { preset, count: s.viewRequest.count + 1 } })),
       setExportRatio: (exportRatio) => set({ exportRatio }),
+      setLang: (lang) => set({ lang }),
     }),
     {
       // Settings are saved in localStorage; files go to IndexedDB (see
@@ -192,6 +199,7 @@ export const useEditorStore = create<EditorState>()(
         background: s.background.type === 'photo' ? { type: 'photo', url: '' } : s.background,
         lighting: s.lighting,
         exportRatio: s.exportRatio,
+        lang: s.lang,
         // The file itself is in IndexedDB; its blob: URL only lives as long
         // as the page, so it's made again on restore
         customModel: s.customModel ? { ...s.customModel, url: '', error: null } : null,

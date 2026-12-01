@@ -3,12 +3,13 @@
 import { Slider } from '@/components/ui/slider'
 import { Button } from '@/components/ui/button'
 import { useActiveProduct } from '@/lib/active-product'
+import { useT, type Dictionary } from '@/lib/i18n'
 import type { PrintType } from '@/lib/products'
 import { useEditorStore, type LogoTransform } from '@/lib/store'
 
 type Control = {
   key: keyof LogoTransform
-  label: string
+  label: keyof Dictionary['slider']
   min: number
   max: number
   step: number
@@ -16,24 +17,24 @@ type Control = {
 
 // Labels match what the slider does on each kind of product
 const WRAP_CONTROLS: Control[] = [
-  { key: 'x', label: 'Around', min: -1, max: 1, step: 0.01 },
-  { key: 'y', label: 'Up and down', min: -1, max: 1, step: 0.01 },
-  { key: 'scale', label: 'Size', min: 0.3, max: 2, step: 0.01 },
-  { key: 'rotation', label: 'Rotate', min: -180, max: 180, step: 1 },
+  { key: 'x', label: 'around', min: -1, max: 1, step: 0.01 },
+  { key: 'y', label: 'upDown', min: -1, max: 1, step: 0.01 },
+  { key: 'scale', label: 'size', min: 0.3, max: 2, step: 0.01 },
+  { key: 'rotation', label: 'rotate', min: -180, max: 180, step: 1 },
 ]
 
 const FULL_CONTROLS: Control[] = [
-  { key: 'x', label: 'Left and right', min: -1, max: 1, step: 0.01 },
-  { key: 'y', label: 'Up and down', min: -1, max: 1, step: 0.01 },
-  { key: 'scale', label: 'Zoom', min: 0.5, max: 3, step: 0.01 },
-  { key: 'rotation', label: 'Rotate', min: -180, max: 180, step: 1 },
+  { key: 'x', label: 'leftRight', min: -1, max: 1, step: 0.01 },
+  { key: 'y', label: 'upDown', min: -1, max: 1, step: 0.01 },
+  { key: 'scale', label: 'zoom', min: 0.5, max: 3, step: 0.01 },
+  { key: 'rotation', label: 'rotate', min: -180, max: 180, step: 1 },
 ]
 
 const PLACE_CONTROLS: Control[] = [
-  { key: 'x', label: 'Left and right', min: -1, max: 1, step: 0.01 },
-  { key: 'y', label: 'Up and down', min: -1, max: 1, step: 0.01 },
-  { key: 'scale', label: 'Size', min: 0.3, max: 3, step: 0.01 },
-  { key: 'rotation', label: 'Rotate', min: -180, max: 180, step: 1 },
+  { key: 'x', label: 'leftRight', min: -1, max: 1, step: 0.01 },
+  { key: 'y', label: 'upDown', min: -1, max: 1, step: 0.01 },
+  { key: 'scale', label: 'size', min: 0.3, max: 3, step: 0.01 },
+  { key: 'rotation', label: 'rotate', min: -180, max: 180, step: 1 },
 ]
 
 const CONTROLS = { wrap: WRAP_CONTROLS, full: FULL_CONTROLS, place: PLACE_CONTROLS }
@@ -51,6 +52,7 @@ type Props = {
 // Position sliders for a print on the product: the logo, or the text
 export function PrintPosition({ id, transform, onChange, onReset, printType }: Props) {
   const product = useActiveProduct()
+  const t = useT()
   if (!product) return null
   const controls = CONTROLS[printType ?? product.printType]
 
@@ -59,7 +61,7 @@ export function PrintPosition({ id, transform, onChange, onReset, printType }: P
       {controls.map((control) => (
         <div key={control.key} className="flex flex-col gap-2">
           <span id={`${id}-${control.key}`} className="text-sm text-neutral-700">
-            {control.label}
+            {t.slider[control.label]}
           </span>
           <Slider
             aria-labelledby={`${id}-${control.key}`}
@@ -73,7 +75,7 @@ export function PrintPosition({ id, transform, onChange, onReset, printType }: P
         </div>
       ))}
       <Button variant="outline" size="sm" className="self-start" onClick={onReset}>
-        Reset position
+        {t.resetPosition}
       </Button>
     </div>
   )

@@ -10,8 +10,6 @@ const FONTS: Record<TextFont, { weight: number; family: () => string }> = {
   typewriter: { weight: 700, family: () => '"Courier New", Courier, monospace' },
 }
 
-export const FONT_NAMES: Record<TextFont, string> = { bold: 'Bold', serif: 'Serif', typewriter: 'Typewriter' }
-
 // Draws a line of text onto a transparent canvas and turns it into a
 // texture that can be printed on the product like a logo. null while the
 // font loads, or when there's no text.

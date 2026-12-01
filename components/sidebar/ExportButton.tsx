@@ -4,8 +4,9 @@ import { useState } from 'react'
 import { Download, Images } from 'lucide-react'
 import { useActiveProduct } from '@/lib/active-product'
 import { exportAngles, exportPng } from '@/lib/export'
+import { useT } from '@/lib/i18n'
 import { useEditorStore } from '@/lib/store'
-import { ANGLE_SET, EXPORT_RATIOS, presetAngles, VIEW_PRESETS, type ExportRatio } from '@/lib/views'
+import { ANGLE_SET, EXPORT_RATIOS, presetAngles, type ExportRatio } from '@/lib/views'
 import { cn } from '@/lib/utils'
 
 // Photo size picker, plus buttons to download this view or four angles
@@ -18,6 +19,7 @@ export function ExportButton() {
   const product = useActiveProduct()
   const [saving, setSaving] = useState<'one' | 'angles' | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const t = useT()
 
   const { width, height } = EXPORT_RATIOS[ratio]
   const baseName = `rupa-${productId === 'custom' ? 'my-model' : `${productId}-${variantId}`}`
@@ -41,7 +43,7 @@ export function ExportButton() {
         )
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save the image. Try again.')
+      setError(e instanceof Error ? e.message : t.saveFailed)
     } finally {
       setSaving(null)
     }
@@ -49,7 +51,7 @@ export function ExportButton() {
 
   return (
     <div className="flex flex-col gap-2">
-      <div role="group" aria-label="Photo size" className="grid grid-cols-3 gap-1 rounded-lg bg-neutral-100 p-1">
+      <div role="group" aria-label={t.photoSize} className="grid grid-cols-3 gap-1 rounded-lg bg-neutral-100 p-1">
         {(Object.keys(EXPORT_RATIOS) as ExportRatio[]).map((id) => (
           <button
             key={id}
@@ -78,21 +80,21 @@ export function ExportButton() {
           )}
         >
           <Download className="size-4" aria-hidden />
-          {saving === 'one' ? 'Saving…' : 'Download PNG'}
+          {saving === 'one' ? t.saving : t.downloadPng}
         </button>
         <button
           type="button"
           onClick={() => run('angles')}
           disabled={saving !== null}
-          title={`Saves ${ANGLE_SET.map((p) => VIEW_PRESETS[p].name).join(', ')}`}
+          title={t.savesAngles(ANGLE_SET.map((p) => t.viewNames[p]).join(', '))}
           className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60"
         >
           <Images className="size-4" aria-hidden />
-          {saving === 'angles' ? 'Saving…' : '4 angles'}
+          {saving === 'angles' ? t.saving : t.fourAngles}
         </button>
       </div>
       <p className="text-xs text-neutral-500">
-        {width} × {height} px, with a small Rupa mark.
+        {t.sizeCaption(width, height)}
       </p>
       {error && <p className="text-xs text-red-700">{error}</p>}
     </div>

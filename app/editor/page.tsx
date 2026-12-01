@@ -14,6 +14,8 @@ import { LightingPicker } from '@/components/sidebar/LightingPicker'
 import { LogoUpload } from '@/components/sidebar/LogoUpload'
 import { ProductPicker } from '@/components/sidebar/ProductPicker'
 import { TextLayer } from '@/components/sidebar/TextLayer'
+import { LangToggle } from '@/components/LangToggle'
+import { useT } from '@/lib/i18n'
 import { backgroundStyle } from '@/lib/scene-options'
 import { useEditorStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
@@ -22,11 +24,7 @@ import { cn } from '@/lib/utils'
 // everything to reach one setting. On desktop every section shows at once.
 type Tab = 'product' | 'design' | 'style'
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'product', label: 'Product' },
-  { id: 'design', label: 'Logo & text' },
-  { id: 'style', label: 'Look' },
-]
+const TABS: Tab[] = ['product', 'design', 'style']
 
 // A sidebar section, shown on phones only when its tab (`of`) is open
 function Section({ title, of, open, children }: { title: string; of: Tab; open: Tab; children: ReactNode }) {
@@ -46,6 +44,7 @@ export default function EditorPage() {
   const hasLogo = useEditorStore((s) => s.logoUrl !== null)
   const showingCustomModel = useEditorStore((s) => s.productId === 'custom')
   const [tab, setTab] = useState<Tab>('product')
+  const t = useT()
 
   return (
     <main className="flex h-dvh flex-col overflow-hidden md:flex-row">
@@ -57,6 +56,8 @@ export default function EditorPage() {
         <Scene />
         <FrameGuide />
         <ViewControls />
+        {/* Phone: language in the other corner of the 3D view */}
+        <LangToggle className="absolute top-3 right-3 md:hidden" />
         {/* Phone: home link in the corner of the 3D view */}
         <Link
           href="/"
@@ -68,8 +69,8 @@ export default function EditorPage() {
 
       <aside className="flex min-h-0 flex-1 flex-col border-t md:order-first md:w-72 md:flex-none md:border-t-0 md:border-r">
         {/* Phone: tabs */}
-        <div role="tablist" aria-label="Editor settings" className="flex border-b md:hidden">
-          {TABS.map(({ id, label }) => (
+        <div role="tablist" aria-label={t.editorSettings} className="flex border-b md:hidden">
+          {TABS.map((id) => (
             <button
               key={id}
               type="button"
@@ -81,49 +82,49 @@ export default function EditorPage() {
                 tab === id && 'border-neutral-900 text-neutral-900',
               )}
             >
-              {label}
+              {t.tabs[id]}
             </button>
           ))}
         </div>
 
         {/* Controls scroll; the download area below them stays put */}
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4">
-          {/* Desktop: home link at the top of the sidebar */}
-          <Link
-            href="/"
-            className="hidden self-start text-lg font-bold tracking-tight font-stretch-semi-expanded md:block"
-          >
-            Rupa
-          </Link>
+          {/* Desktop: home link and language at the top of the sidebar */}
+          <div className="hidden items-center justify-between md:flex">
+            <Link href="/" className="text-lg font-bold tracking-tight font-stretch-semi-expanded">
+              Rupa
+            </Link>
+            <LangToggle />
+          </div>
 
-          <Section title="Product" of="product" open={tab}>
+          <Section title={t.sections.product} of="product" open={tab}>
             <ProductPicker />
           </Section>
           {showingCustomModel && (
-            <Section title="Your model" of="product" open={tab}>
+            <Section title={t.sections.yourModel} of="product" open={tab}>
               <CustomModelSetup />
             </Section>
           )}
-          <Section title="Colour" of="product" open={tab}>
+          <Section title={t.sections.colour} of="product" open={tab}>
             <ColorPicker />
           </Section>
 
-          <Section title="Logo" of="design" open={tab}>
+          <Section title={t.sections.logo} of="design" open={tab}>
             <LogoUpload />
           </Section>
           {hasLogo && (
-            <Section title="Logo position" of="design" open={tab}>
+            <Section title={t.sections.logoPosition} of="design" open={tab}>
               <LogoPosition />
             </Section>
           )}
-          <Section title="Text" of="design" open={tab}>
+          <Section title={t.sections.text} of="design" open={tab}>
             <TextLayer />
           </Section>
 
-          <Section title="Lighting" of="style" open={tab}>
+          <Section title={t.sections.lighting} of="style" open={tab}>
             <LightingPicker />
           </Section>
-          <Section title="Background" of="style" open={tab}>
+          <Section title={t.sections.background} of="style" open={tab}>
             <BackgroundPicker />
           </Section>
         </div>

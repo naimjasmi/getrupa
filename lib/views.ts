@@ -3,13 +3,14 @@
 export type ViewPreset = 'front' | 'threeQuarter' | 'side' | 'back' | 'top'
 
 // azimuth: degrees round the product (0 = front). tilt: degrees above level,
-// or null to use the product's own starting camera height.
-export const VIEW_PRESETS: Record<ViewPreset, { name: string; azimuth: number; tilt: number | null }> = {
-  front: { name: 'Front', azimuth: 0, tilt: null },
-  threeQuarter: { name: '¾', azimuth: 35, tilt: null },
-  side: { name: 'Side', azimuth: 90, tilt: null },
-  back: { name: 'Back', azimuth: 180, tilt: null },
-  top: { name: 'Top', azimuth: 20, tilt: 55 },
+// or null to use the product's own starting camera height. Names are in
+// lib/i18n.ts.
+export const VIEW_PRESETS: Record<ViewPreset, { azimuth: number; tilt: number | null }> = {
+  front: { azimuth: 0, tilt: null },
+  threeQuarter: { azimuth: 35, tilt: null },
+  side: { azimuth: 90, tilt: null },
+  back: { azimuth: 180, tilt: null },
+  top: { azimuth: 20, tilt: 55 },
 }
 
 // The four angles saved by "Download 4 angles"

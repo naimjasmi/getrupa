@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { ImageUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useT } from '@/lib/i18n'
 import { useEditorStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
 
@@ -14,11 +15,12 @@ export function LogoUpload() {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const t = useT()
 
   function handleFile(file: File | undefined) {
     if (!file) return
     if (!ACCEPTED.includes(file.type)) {
-      setError('Use a PNG, JPG or WebP image.')
+      setError(t.logoWrongType)
       return
     }
     setError(null)
@@ -44,15 +46,15 @@ export function LogoUpload() {
         {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
         <img
           src={logoUrl}
-          alt="Your logo"
+          alt={t.yourLogo}
           className="size-14 rounded-md border bg-[repeating-conic-gradient(#eee_0_25%,#fff_0_50%)] bg-[length:12px_12px] object-contain"
         />
         <div className="flex gap-2">
           <Button size="sm" variant="outline" onClick={() => inputRef.current?.click()}>
-            Replace
+            {t.replace}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setLogo(null)}>
-            Remove
+            {t.remove}
           </Button>
         </div>
         {fileInput}
@@ -81,8 +83,8 @@ export function LogoUpload() {
         )}
       >
         <ImageUp className="size-5 text-neutral-500" aria-hidden />
-        <span className="font-medium">Upload logo</span>
-        <span className="text-xs text-neutral-500">PNG, JPG or WebP. Stays on your device.</span>
+        <span className="font-medium">{t.uploadLogo}</span>
+        <span className="text-xs text-neutral-500">{t.logoFormats}</span>
       </button>
       {error && <p className="text-xs text-red-700">{error}</p>}
       {fileInput}

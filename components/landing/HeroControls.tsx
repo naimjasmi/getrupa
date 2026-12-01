@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import { ImageUp } from 'lucide-react'
 import { ColorPicker } from '@/components/sidebar/ColorPicker'
 import { productIds, products, type Product } from '@/lib/products'
+import { useT } from '@/lib/i18n'
 import { useEditorStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
 
@@ -22,6 +23,7 @@ export function HeroControls() {
   const hasLogo = useEditorStore((s) => s.logoUrl !== null)
   const setLogo = useEditorStore((s) => s.setLogo)
   const inputRef = useRef<HTMLInputElement>(null)
+  const t = useT()
 
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-fog/10 bg-night/70 p-2 text-fog backdrop-blur">
@@ -37,18 +39,18 @@ export function HeroControls() {
               id === productId && 'bg-fog text-night hover:text-night',
             )}
           >
-            {products[id].name}
+            {t.products[id]}
           </button>
         ))}
       </div>
 
       {variants.length > 1 && (
-        <div role="group" aria-label={`${product?.name} size`} className="flex gap-1">
+        <div role="group" aria-label={t.sizeOf(product ? t.products[productId] : '')} className="flex gap-1">
           {variants.map(([id, variant]) => (
             <button
               key={id}
               type="button"
-              title={variant.name}
+              title={t.variants[id] ?? variant.name}
               aria-pressed={id === variantId}
               onClick={() => setVariantId(id)}
               className={cn(
@@ -72,7 +74,7 @@ export function HeroControls() {
         className="inline-flex h-10 items-center gap-2 rounded-xl border border-fog/15 bg-fog/5 px-3 text-sm font-medium transition-colors hover:bg-fog/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
       >
         <ImageUp className="size-4 text-fog/60" aria-hidden />
-        {hasLogo ? 'Change logo' : 'Try your logo'}
+        {hasLogo ? t.changeLogo : t.tryYourLogo}
       </button>
       <input
         ref={inputRef}

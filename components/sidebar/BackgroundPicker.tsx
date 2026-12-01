@@ -9,6 +9,7 @@ import {
   solidBackgrounds,
   type Background,
 } from '@/lib/scene-options'
+import { useT } from '@/lib/i18n'
 import { useEditorStore } from '@/lib/store'
 import { Swatches } from './Swatches'
 
@@ -24,12 +25,7 @@ const GRADIENT_SWATCHES = gradientBackgrounds.map((g) => ({
   background: gradientCss(g.from, g.to),
 }))
 
-const TYPES: { type: Background['type']; label: string }[] = [
-  { type: 'solid', label: 'Solid' },
-  { type: 'gradient', label: 'Gradient' },
-  { type: 'photo', label: 'Photo' },
-  { type: 'transparent', label: 'None' },
-]
+const TYPES: Background['type'][] = ['solid', 'gradient', 'photo', 'transparent']
 
 const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp']
 
@@ -45,11 +41,12 @@ export function BackgroundPicker() {
   const setBackground = useEditorStore((s) => s.setBackground)
   const setBackgroundPhoto = useEditorStore((s) => s.setBackgroundPhoto)
   const photoInput = useRef<HTMLInputElement>(null)
+  const t = useT()
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-1">
-        {TYPES.map(({ type, label }) => (
+        {TYPES.map((type) => (
           <Button
             key={type}
             size="sm"
@@ -61,7 +58,7 @@ export function BackgroundPicker() {
               else setBackground(FIRST[type])
             }}
           >
-            {label}
+            {t.backgroundTypes[type]}
           </Button>
         ))}
       </div>
@@ -106,24 +103,24 @@ export function BackgroundPicker() {
         <div className="flex items-center gap-3">
           {background.url && (
             // eslint-disable-next-line @next/next/no-img-element -- local blob preview
-            <img src={background.url} alt="Your background photo" className="h-12 w-16 rounded-md border object-cover" />
+            <img src={background.url} alt={t.yourBackgroundPhoto} className="h-12 w-16 rounded-md border object-cover" />
           )}
           <Button size="sm" variant="outline" onClick={() => photoInput.current?.click()}>
             <ImageUp aria-hidden />
-            Change photo
+            {t.changePhoto}
           </Button>
         </div>
       )}
 
       {background.type === 'photo' && (
         <p className="text-xs text-neutral-500">
-          A photo of your shop, a table or a shelf works well. It stays on your device.
+          {t.photoHint}
         </p>
       )}
 
       {background.type === 'transparent' && (
         <p className="text-xs text-neutral-500">
-          The PNG has no background, so you can place the product on any photo or design.
+          {t.transparentHint}
         </p>
       )}
     </div>

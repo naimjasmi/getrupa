@@ -1,46 +1,34 @@
+'use client'
+
+// A client component so the language switch applies instantly. The server
+// still renders it (in English) for the first paint.
 import Image from 'next/image'
 import Link from 'next/link'
 import { HeroControls } from '@/components/landing/HeroControls'
 import { HeroStage } from '@/components/landing/HeroStage'
+import { LangToggle } from '@/components/LangToggle'
+import { useT } from '@/lib/i18n'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream'
 
-// Real downloads from the editor, with a sample logo (fictional brand)
+// Real downloads from the editor, with a sample logo (fictional brand).
+// Product names and captions come from the dictionary (lib/i18n.ts).
 const showcase = [
-  { src: '/showcase/large-offwhite.jpg', product: 'Large 950ml', detail: 'Off-white on studio grey' },
-  { src: '/showcase/slim-sage.jpg', product: 'Slim 530ml', detail: 'Sage on a mint gradient' },
-  { src: '/showcase/phone-case.jpg', product: 'Phone case', detail: 'Full back print, three-quarter view' },
-  { src: '/showcase/kids-photo.jpg', product: 'Kids 410ml', detail: 'Dusty pink on your own photo' },
-  { src: '/showcase/large-navy.jpg', product: 'Large 950ml', detail: 'Navy with logo and shop name' },
-  { src: '/showcase/mini-sand.jpg', product: 'Mini 200ml', detail: 'Sand on charcoal' },
-]
-
-// Answers to what sellers worry about before trying it
-const faqs = [
-  {
-    q: 'Is Rupa free?',
-    a: 'Yes. Make as many mockups as you like and download them for free. Free downloads have a small “Made with Rupa” mark in the corner.',
-  },
-  {
-    q: 'Is my logo uploaded anywhere?',
-    a: 'No. Your logo, photos and 3D models stay in your browser, on your device. Rupa doesn’t have a server that receives them.',
-  },
-  {
-    q: 'What files can I use?',
-    a: 'Logos and photos: PNG, JPG or WebP. A PNG with a transparent background looks best on products. You can also bring your own 3D model as a .glb file.',
-  },
-  {
-    q: 'What size are the photos?',
-    a: 'Square (1:1) for Shopee, 4:5 for Instagram, or 9:16 for TikTok, 2048 pixels on the long side. Sharp enough for any listing.',
-  },
-  {
-    q: 'Will my work be saved?',
-    a: 'Yes, on this device. Close the tab and come back later, and your product, logo and settings are still there.',
-  },
-]
+  { src: '/showcase/large-offwhite.jpg', variant: 'large-950', detail: 'largeOffwhite' },
+  { src: '/showcase/slim-sage.jpg', variant: 'slim-530', detail: 'slimSage' },
+  { src: '/showcase/phone-case.jpg', product: 'phoneCase', detail: 'phoneCase' },
+  { src: '/showcase/kids-photo.jpg', variant: 'kids-410', detail: 'kidsPhoto' },
+  { src: '/showcase/large-navy.jpg', variant: 'large-950', detail: 'largeNavy' },
+  { src: '/showcase/mini-sand.jpg', variant: 'mini-200', detail: 'miniSand' },
+] as const
 
 export default function Home() {
+  const t = useT()
+  // A size name for bottles, the product name for the phone case
+  const nameOf = (item: (typeof showcase)[number]) =>
+    'variant' in item ? t.variants[item.variant] : t.products[item.product]
+
   return (
     <div className="min-h-dvh bg-night text-fog">
       <main>
@@ -54,12 +42,15 @@ export default function Home() {
             >
               Rupa
             </Link>
-            <Link
-              href="/editor"
-              className={`rounded-lg border border-fog/15 bg-fog/5 px-3 py-1.5 text-sm font-medium backdrop-blur transition-colors hover:bg-fog/10 ${focusRing}`}
-            >
-              Open editor
-            </Link>
+            <div className="flex items-center gap-2">
+              <LangToggle tone="dark" />
+              <Link
+                href="/editor"
+                className={`rounded-lg border border-fog/15 bg-fog/5 px-3 py-1.5 text-sm font-medium backdrop-blur transition-colors hover:bg-fog/10 ${focusRing}`}
+              >
+                {t.openEditor}
+              </Link>
+            </div>
           </header>
 
           <div className="relative h-[60svh] min-h-[400px] md:absolute md:inset-0 md:h-auto">
@@ -69,17 +60,16 @@ export default function Home() {
           <div className="relative z-10 flex flex-col gap-6 px-5 pb-8 md:absolute md:inset-x-0 md:bottom-0 md:flex-row md:flex-wrap md:items-end md:justify-between md:px-10 md:pb-10">
             <div className="max-w-sm">
               <h1 className="text-3xl leading-tight font-medium tracking-tight text-balance md:text-[2.5rem]">
-                See your product before it’s made
+                {t.heroTitle}
               </h1>
               <p className="mt-3 leading-relaxed text-fog/70">
-                Put your logo on a tumbler or phone case and save a photo for your Shopee or TikTok
-                Shop listing. No sign-up, and your images stay on your device.
+                {t.heroBody}
               </p>
               <Link
                 href="/editor"
                 className={`mt-6 inline-flex rounded-xl bg-cream px-5 py-3 font-semibold text-night transition-colors hover:bg-cream/90 ${focusRing}`}
               >
-                Make a mockup
+                {t.makeMockup}
               </Link>
             </div>
 
@@ -89,11 +79,10 @@ export default function Home() {
 
         <section className="mx-auto max-w-6xl px-5 py-16 md:py-24">
           <h2 className="text-2xl font-bold tracking-tight font-stretch-semi-expanded md:text-3xl">
-            Made with Rupa
+            {t.madeWithRupa}
           </h2>
           <p className="mt-3 max-w-xl leading-relaxed text-fog/70">
-            Pick a product, add your logo, choose a colour and background, then download. These
-            are real downloads from the editor, with a sample logo where yours would go.
+            {t.madeWithRupaBody}
           </p>
           <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6">
             {showcase.map((item) => (
@@ -101,15 +90,15 @@ export default function Home() {
                 <figure>
                   <Image
                     src={item.src}
-                    alt={`${item.product} mockup: ${item.detail.toLowerCase()}`}
+                    alt={`${nameOf(item)} ${t.mockupAlt}: ${t.showcase[item.detail].toLowerCase()}`}
                     width={900}
                     height={900}
                     sizes="(min-width: 768px) 33vw, 50vw"
                     className="aspect-square w-full rounded-2xl object-cover"
                   />
                   <figcaption className="mt-3">
-                    <span className="block text-sm font-medium">{item.product}</span>
-                    <span className="block text-sm text-fog/60">{item.detail}</span>
+                    <span className="block text-sm font-medium">{nameOf(item)}</span>
+                    <span className="block text-sm text-fog/60">{t.showcase[item.detail]}</span>
                   </figcaption>
                 </figure>
               </li>
@@ -119,10 +108,10 @@ export default function Home() {
 
         <section className="mx-auto max-w-6xl px-5 pb-16 md:pb-24">
           <h2 className="text-2xl font-bold tracking-tight font-stretch-semi-expanded md:text-3xl">
-            Questions
+            {t.questions}
           </h2>
           <div className="mt-8 max-w-2xl divide-y divide-fog/10 border-y border-fog/10">
-            {faqs.map((faq) => (
+            {t.faqs.map((faq) => (
               <details key={faq.q} className="group py-4">
                 <summary
                   className={`flex cursor-pointer list-none items-center justify-between gap-4 rounded font-medium ${focusRing}`}
@@ -140,9 +129,9 @@ export default function Home() {
       </main>
 
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-fog/10 px-5 py-8 text-sm text-fog/60">
-        <p>Rupa means “appearance” in Malay.</p>
+        <p>{t.footerMeaning}</p>
         <Link href="/editor" className={`rounded underline-offset-4 hover:underline ${focusRing}`}>
-          Open the editor
+          {t.openTheEditor}
         </Link>
       </footer>
     </div>
