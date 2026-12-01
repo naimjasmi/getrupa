@@ -54,7 +54,7 @@ async function renderPng({ background, watermark, width, height, angle }: Export
   out.width = width
   out.height = height
   const ctx = out.getContext('2d')
-  await fillBackground(ctx, background, width, height)
+  await fillBackground(ctx, background, width, height, gl.getSize(new THREE.Vector2()))
 
   // Render one high-res frame, copy it, then put everything back. This all
   // happens before the browser paints, so the user sees no flicker.
@@ -97,8 +97,18 @@ async function renderPng({ background, watermark, width, height, angle }: Export
   return blob
 }
 
-async function fillBackground(ctx: CanvasRenderingContext2D, bg: Background, width: number, height: number) {
+async function fillBackground(
+  ctx: CanvasRenderingContext2D,
+  bg: Background,
+  width: number,
+  height: number,
+  view: THREE.Vector2, // size of the 3D view on screen, in CSS pixels
+) {
   if (bg.type === 'transparent') return // leave the PNG see-through
+  if (bg.type === 'photo') {
+    if (bg.url) drawPhoto(ctx, await loadImage(bg.url), width, height, view)
+    return
+  }
   if (bg.type === 'solid') {
     ctx.fillStyle = bg.color
   } else {
@@ -108,6 +118,43 @@ async function fillBackground(ctx: CanvasRenderingContext2D, bg: Background, wid
     ctx.fillStyle = gradient
   }
   ctx.fillRect(0, 0, width, height)
+}
+
+function loadImage(url: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image()
+    image.onload = () => resolve(image)
+    image.onerror = () => reject(new Error('Could not read the background photo.'))
+    image.src = url
+  })
+}
+
+// Draw the part of the photo that's inside the frame guide on screen, so
+// the download matches what the user sees. On screen the photo covers the
+// whole 3D view (CSS `cover`); the frame is the view's full height, in the
+// photo's shape, centred.
+function drawPhoto(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  width: number,
+  height: number,
+  view: THREE.Vector2,
+) {
+  const scale = Math.max(view.x / image.width, view.y / image.height) // screen px per photo px
+  const frameWidth = view.y * (width / height)
+  // The frame's area, in photo pixels
+  let sw = frameWidth / scale
+  let sh = view.y / scale
+  // A frame wider than the photo on screen (narrow phones): fall back to
+  // covering the download with the photo
+  if (sw > image.width) {
+    const fit = Math.min(image.width / sw, image.height / sh)
+    sw *= fit
+    sh *= fit
+  }
+  const sx = (image.width - sw) / 2
+  const sy = (image.height - sh) / 2
+  ctx.drawImage(image, sx, sy, sw, sh, 0, 0, width, height)
 }
 
 // A small "Made with Rupa" tag in the bottom-right corner.

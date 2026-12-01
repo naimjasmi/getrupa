@@ -19,6 +19,9 @@ export type Background =
   | { type: 'solid'; color: string }
   | { type: 'gradient'; from: string; to: string } // top to bottom
   | { type: 'transparent' }
+  // The user's own photo (a blob: URL; the file is kept in IndexedDB). An
+  // empty url means it's still being restored.
+  | { type: 'photo'; url: string }
 
 export const solidBackgrounds = [
   { name: 'Studio blue-grey', color: '#dde3ea' },
@@ -43,5 +46,6 @@ export const gradientCss = (from: string, to: string) => `linear-gradient(to bot
 export function backgroundStyle(bg: Background): CSSProperties {
   if (bg.type === 'solid') return { background: bg.color }
   if (bg.type === 'gradient') return { background: gradientCss(bg.from, bg.to) }
+  if (bg.type === 'photo') return { background: bg.url ? `center / cover no-repeat url(${bg.url})` : '#dde3ea' }
   return { background: 'repeating-conic-gradient(#e5e7eb 0 25%, #ffffff 0 50%) 0 0 / 20px 20px' }
 }

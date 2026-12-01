@@ -59,6 +59,7 @@ type EditorState = {
   setLogo: (file: File | null) => void
   setLogoTransform: (changes: Partial<LogoTransform>) => void
   setBackground: (background: Background) => void
+  setBackgroundPhoto: (file: File) => void
   setLighting: (lighting: LightingId) => void
   resetLogoTransform: () => void
   turnProduct: (degrees: number) => void
@@ -129,7 +130,21 @@ export const useEditorStore = create<EditorState>()(
       },
       setLogoTransform: (changes) => set((s) => ({ logoTransform: { ...s.logoTransform, ...changes } })),
       resetLogoTransform: () => set({ logoTransform: DEFAULT_LOGO_TRANSFORM }),
-      setBackground: (background) => set({ background }),
+      setBackground: (background) => {
+        // Leaving the photo behind: free it and forget the saved file
+        const old = get().background
+        if (old.type === 'photo' && background.type !== 'photo') {
+          if (old.url) URL.revokeObjectURL(old.url)
+          saveFile('backgroundPhoto', null)
+        }
+        set({ background })
+      },
+      setBackgroundPhoto: (file) => {
+        const old = get().background
+        if (old.type === 'photo' && old.url) URL.revokeObjectURL(old.url)
+        saveFile('backgroundPhoto', file)
+        set({ background: { type: 'photo', url: URL.createObjectURL(file) } })
+      },
       setLighting: (lighting) => set({ lighting }),
       turnProduct: (degrees) => set((s) => ({ productTurn: s.productTurn + degrees })),
       setView: (preset) =>
@@ -148,7 +163,9 @@ export const useEditorStore = create<EditorState>()(
         variantId: s.variantId,
         productColor: s.productColor,
         logoTransform: s.logoTransform,
-        background: s.background,
+        // A photo's blob: URL only lives as long as the page; the file is in
+        // IndexedDB and gets a new URL on restore
+        background: s.background.type === 'photo' ? { type: 'photo', url: '' } : s.background,
         lighting: s.lighting,
         exportRatio: s.exportRatio,
         // The file itself is in IndexedDB; its blob: URL only lives as long
@@ -173,9 +190,20 @@ export const useEditorStore = create<EditorState>()(
 // and the user's model from IndexedDB. Called once when the app starts.
 export async function restoreSession() {
   await useEditorStore.persist.rehydrate()
-  const [logo, model] = await Promise.all([loadFile('logo'), loadFile('model')])
-  const { customModel, productId } = useEditorStore.getState()
+  const [logo, model, photo] = await Promise.all([
+    loadFile('logo'),
+    loadFile('model'),
+    loadFile('backgroundPhoto'),
+  ])
+  const { customModel, productId, background } = useEditorStore.getState()
   useEditorStore.setState({
+    ...(background.type === 'photo'
+      ? {
+          background: photo
+            ? { type: 'photo', url: URL.createObjectURL(photo) }
+            : { type: 'solid', color: '#dde3ea' },
+        }
+      : {}),
     logoUrl: logo ? URL.createObjectURL(logo) : null,
     customModel: customModel && model ? { ...customModel, url: URL.createObjectURL(model) } : null,
     // The model file is gone (cleared storage): show a built-in product

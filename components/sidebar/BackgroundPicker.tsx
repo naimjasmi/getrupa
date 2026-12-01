@@ -1,5 +1,7 @@
 'use client'
 
+import { useRef } from 'react'
+import { ImageUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   gradientBackgrounds,
@@ -25,11 +27,14 @@ const GRADIENT_SWATCHES = gradientBackgrounds.map((g) => ({
 const TYPES: { type: Background['type']; label: string }[] = [
   { type: 'solid', label: 'Solid' },
   { type: 'gradient', label: 'Gradient' },
+  { type: 'photo', label: 'Photo' },
   { type: 'transparent', label: 'None' },
 ]
 
-// What each type starts as when you switch to it
-const FIRST: Record<Background['type'], Background> = {
+const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp']
+
+// What each type starts as when you switch to it (Photo asks for a file)
+const FIRST: Record<Exclude<Background['type'], 'photo'>, Background> = {
   solid: { type: 'solid', color: solidBackgrounds[0].color },
   gradient: { type: 'gradient', ...gradientBackgrounds[0] },
   transparent: { type: 'transparent' },
@@ -38,6 +43,8 @@ const FIRST: Record<Background['type'], Background> = {
 export function BackgroundPicker() {
   const background = useEditorStore((s) => s.background)
   const setBackground = useEditorStore((s) => s.setBackground)
+  const setBackgroundPhoto = useEditorStore((s) => s.setBackgroundPhoto)
+  const photoInput = useRef<HTMLInputElement>(null)
 
   return (
     <div className="flex flex-col gap-3">
@@ -48,7 +55,11 @@ export function BackgroundPicker() {
             size="sm"
             variant={background.type === type ? 'default' : 'outline'}
             aria-pressed={background.type === type}
-            onClick={() => background.type !== type && setBackground(FIRST[type])}
+            onClick={() => {
+              if (background.type === type) return
+              if (type === 'photo') photoInput.current?.click()
+              else setBackground(FIRST[type])
+            }}
           >
             {label}
           </Button>
@@ -76,6 +87,38 @@ export function BackgroundPicker() {
             setBackground({ type: 'gradient', from: g.from, to: g.to })
           }}
         />
+      )}
+
+      <input
+        ref={photoInput}
+        id="background-photo-input"
+        type="file"
+        accept={ACCEPTED.join(',')}
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          if (file && ACCEPTED.includes(file.type)) setBackgroundPhoto(file)
+        }}
+      />
+
+      {background.type === 'photo' && (
+        <div className="flex items-center gap-3">
+          {background.url && (
+            // eslint-disable-next-line @next/next/no-img-element -- local blob preview
+            <img src={background.url} alt="Your background photo" className="h-12 w-16 rounded-md border object-cover" />
+          )}
+          <Button size="sm" variant="outline" onClick={() => photoInput.current?.click()}>
+            <ImageUp aria-hidden />
+            Change photo
+          </Button>
+        </div>
+      )}
+
+      {background.type === 'photo' && (
+        <p className="text-xs text-neutral-500">
+          A photo of your shop, a table or a shelf works well. It stays on your device.
+        </p>
       )}
 
       {background.type === 'transparent' && (
