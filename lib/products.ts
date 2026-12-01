@@ -5,7 +5,8 @@
 // How the design goes on:
 // - wrap:  a logo on a round product, movable around it (tumblers)
 // - full:  the design covers the whole print area (phone case backs)
-// - place: a logo placed on a flat-ish area, movable and resizable (jersey chest)
+// - place: a logo placed on a flat-ish area, movable and resizable (used for
+//          uploaded models)
 export type PrintType = 'wrap' | 'full' | 'place'
 
 // Which way the print area faces, in degrees around the model:
@@ -26,8 +27,8 @@ export type Product = {
   // Meshes whose names start with one of these take the colour picked in the
   // editor. Everything else (lids, straws, cameras) keeps its own colour.
   colorParts: string[]
-  // Surface texture on the coloured parts: powder-coat grain or jersey knit
-  finish: 'powder' | 'knit'
+  // Surface texture on the coloured parts (see components/scene/surfaceFinish.ts)
+  finish: 'powder'
   camera: [number, number, number]
   // Sizes or models of this product, in the order they're listed
   variants: Record<string, Variant>
@@ -61,18 +62,6 @@ export const products = {
       standard: { name: 'Standard', shortName: 'Standard', model: '/models/phonecase.glb' },
     },
     defaultVariant: 'standard',
-  },
-  jersey: {
-    name: 'Jersey',
-    printArea: 'Front',
-    printType: 'place',
-    colorParts: ['Front', 'Body'],
-    finish: 'knit',
-    camera: [0, 0.1, 3],
-    variants: {
-      'round-neck': { name: 'Round neck', shortName: 'Round neck', model: '/models/jersey-round-neck.glb' },
-    },
-    defaultVariant: 'round-neck',
   },
 } satisfies Record<string, Product>
 

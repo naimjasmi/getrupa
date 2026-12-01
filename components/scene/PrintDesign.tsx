@@ -97,7 +97,7 @@ function getPlacement(
   }
 
   if (printType === 'place') {
-    // A logo on the chest: about a fifth of the print area's width by default,
+    // A logo placed on the area: about a fifth of its width by default,
     // centred left to right and a little above the middle. x and y move it
     // anywhere on the area.
     let width = across * 0.22

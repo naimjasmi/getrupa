@@ -17,7 +17,7 @@ type Props = {
 }
 
 // Every model is scaled so its height (or its width, if it's wider than tall,
-// like a jersey) is STAGE_HEIGHT, and stood on the floor at FLOOR_Y, whatever
+// like a wide uploaded model) is STAGE_HEIGHT, and stood on the floor at FLOOR_Y, whatever
 // size it was made at. One product fills the frame the same way,
 // and the floor shadow always sits under it.
 const STAGE_HEIGHT = 1.6
@@ -100,7 +100,7 @@ function GltfModel({ url, color, colorParts, finish, onMeshes }: GltfModelProps)
       if (!child.name) child.name = `Part ${++unnamed}`
       // Materials are shared too; give each mesh its own so colours don't leak
       child.material = child.material.clone()
-      // Surface texture (powder-coat grain, jersey knit) on the coloured body
+      // Surface texture (powder-coat grain) on the coloured body
       if (finish && isColorPart(child, colorParts) && child.material instanceof THREE.MeshStandardMaterial) {
         child.material.bumpMap = finishTexture(finish)
         child.material.bumpScale = FINISH_STRENGTH[finish]
