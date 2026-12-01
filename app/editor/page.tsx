@@ -1,5 +1,6 @@
 'use client'
 
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { FrameGuide } from '@/components/scene/FrameGuide'
 import { Scene } from '@/components/scene/Scene'
@@ -15,14 +16,36 @@ import { ProductPicker } from '@/components/sidebar/ProductPicker'
 import { TextLayer } from '@/components/sidebar/TextLayer'
 import { backgroundStyle } from '@/lib/scene-options'
 import { useEditorStore } from '@/lib/store'
+import { cn } from '@/lib/utils'
+
+// On phones the controls are split into tabs, so nobody has to scroll past
+// everything to reach one setting. On desktop every section shows at once.
+type Tab = 'product' | 'design' | 'style'
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'product', label: 'Product' },
+  { id: 'design', label: 'Logo & text' },
+  { id: 'style', label: 'Look' },
+]
+
+// A sidebar section, shown on phones only when its tab (`of`) is open
+function Section({ title, of, open, children }: { title: string; of: Tab; open: Tab; children: ReactNode }) {
+  return (
+    <section className={cn('flex flex-col gap-2', of !== open && 'max-md:hidden')}>
+      <h2 className="text-sm font-medium text-neutral-600">{title}</h2>
+      {children}
+    </section>
+  )
+}
 
 // Layout: the page itself never scrolls.
-// Phone: 3D view on top, controls underneath in their own scrolling panel.
+// Phone: 3D view on top, tabs and controls underneath in their own panel.
 // Desktop: controls in a sidebar on the left, 3D view fills the rest.
 export default function EditorPage() {
   const background = useEditorStore((s) => s.background)
   const hasLogo = useEditorStore((s) => s.logoUrl !== null)
   const showingCustomModel = useEditorStore((s) => s.productId === 'custom')
+  const [tab, setTab] = useState<Tab>('product')
 
   return (
     <main className="flex h-dvh flex-col overflow-hidden md:flex-row">
@@ -44,7 +67,26 @@ export default function EditorPage() {
       </section>
 
       <aside className="flex min-h-0 flex-1 flex-col border-t md:order-first md:w-72 md:flex-none md:border-t-0 md:border-r">
-        {/* Controls scroll; the download button below them stays put */}
+        {/* Phone: tabs */}
+        <div role="tablist" aria-label="Editor settings" className="flex border-b md:hidden">
+          {TABS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={cn(
+                'flex-1 border-b-2 border-transparent py-2.5 text-sm font-medium text-neutral-500 transition-colors',
+                tab === id && 'border-neutral-900 text-neutral-900',
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Controls scroll; the download area below them stays put */}
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4">
           {/* Desktop: home link at the top of the sidebar */}
           <Link
@@ -54,49 +96,36 @@ export default function EditorPage() {
             Rupa
           </Link>
 
-          <section className="flex flex-col gap-2">
-            <h2 className="text-sm font-medium text-neutral-600">Product</h2>
+          <Section title="Product" of="product" open={tab}>
             <ProductPicker />
-          </section>
-
+          </Section>
           {showingCustomModel && (
-            <section className="flex flex-col gap-2">
-              <h2 className="text-sm font-medium text-neutral-600">Your model</h2>
+            <Section title="Your model" of="product" open={tab}>
               <CustomModelSetup />
-            </section>
+            </Section>
           )}
-
-          <section className="flex flex-col gap-2">
-            <h2 className="text-sm font-medium text-neutral-600">Logo</h2>
-            <LogoUpload />
-          </section>
-
-          {hasLogo && (
-            <section className="flex flex-col gap-2">
-              <h2 className="text-sm font-medium text-neutral-600">Logo position</h2>
-              <LogoPosition />
-            </section>
-          )}
-
-          <section className="flex flex-col gap-2">
-            <h2 className="text-sm font-medium text-neutral-600">Text</h2>
-            <TextLayer />
-          </section>
-
-          <section className="flex flex-col gap-2">
-            <h2 className="text-sm font-medium text-neutral-600">Colour</h2>
+          <Section title="Colour" of="product" open={tab}>
             <ColorPicker />
-          </section>
+          </Section>
 
-          <section className="flex flex-col gap-2">
-            <h2 className="text-sm font-medium text-neutral-600">Lighting</h2>
+          <Section title="Logo" of="design" open={tab}>
+            <LogoUpload />
+          </Section>
+          {hasLogo && (
+            <Section title="Logo position" of="design" open={tab}>
+              <LogoPosition />
+            </Section>
+          )}
+          <Section title="Text" of="design" open={tab}>
+            <TextLayer />
+          </Section>
+
+          <Section title="Lighting" of="style" open={tab}>
             <LightingPicker />
-          </section>
-
-          <section className="flex flex-col gap-2">
-            <h2 className="text-sm font-medium text-neutral-600">Background</h2>
+          </Section>
+          <Section title="Background" of="style" open={tab}>
             <BackgroundPicker />
-          </section>
+          </Section>
         </div>
 
         <div className="border-t p-4">
