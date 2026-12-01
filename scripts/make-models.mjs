@@ -144,12 +144,10 @@ function capShape(capRadius, capHeight, y) {
   return geometry
 }
 
-// Flat cap with metal lugs on both sides and a rubber carry loop that arcs
-// over the top
+// Flat cap with metal lugs on both sides and a rubber carry strap that hangs
+// down across the front of the cap
 function strapCap(capRadius, capHeight, y) {
-  const lugY = y + capHeight * 0.45
-  // Wide enough to clear the cap's sides on the way up
-  const strapRadius = capRadius + 0.008
+  const lugY = y + capHeight * 0.6
   return [
     mesh('Cap', capShape(capRadius, capHeight, y), rubberMaterial()),
     ...[-1, 1].map((side) =>
@@ -158,32 +156,84 @@ function strapCap(capRadius, capHeight, y) {
         rotation: [0, 0, Math.PI / 2],
       }),
     ),
-    flatStrap(strapRadius, lugY),
+    hangingStrap(capRadius, lugY, y),
   ]
 }
 
-// A half ring from lug to lug, over the top, flattened into a band like a
-// real rubber strap (thin seen from the front, wide seen from the side)
-function flatStrap(radius, y) {
-  const strap = mesh('Strap', new THREE.TorusGeometry(radius, 0.0032, 12, 64, Math.PI), rubberMaterial(), {
-    position: [0, y, 0],
-  })
-  strap.scale.set(1, 1, 2.4)
-  return strap
+// A flat rubber band that runs from one lug, down across the front of the
+// cap to its lower edge, and up to the other lug, lying just outside the
+// cap's surface the way a real strap hangs when it's folded down.
+function hangingStrap(capRadius, lugY, capBottom) {
+  const width = 0.011
+  const thickness = 0.003
+  const inner = capRadius + 0.0025 // just clear of the cap's side
+  const lowest = capBottom + width / 2 + 0.001 // front of the strap, at the cap's lower edge
+  const dip = lugY - lowest
+  const steps = 64
+
+  // Sample the strap's centre line around the front half of the cap
+  // (angle -90° at the left lug, 0° at the front, 90° at the right lug).
+  // At each point, the band's edges sit across the line within the cap's
+  // surface, so the band keeps its width even where it climbs to the lugs.
+  const positions = []
+  for (let i = 0; i <= steps; i++) {
+    const angle = -Math.PI / 2 + (i / steps) * Math.PI
+    const centreY = lugY - dip * Math.cos(angle)
+    const alongArc = inner
+    const alongY = dip * Math.sin(angle)
+    const length = Math.hypot(alongArc, alongY)
+    const acrossAngle = (-alongY / length) * (width / 2) / inner
+    const acrossY = (alongArc / length) * (width / 2)
+    // Four corners of the band's cross-section: inner/outer, top/bottom edge
+    for (const [radius, edge] of [[inner, 1], [inner + thickness, 1], [inner + thickness, -1], [inner, -1]]) {
+      const a = angle + edge * acrossAngle
+      positions.push(radius * Math.sin(a), centreY + edge * acrossY, radius * Math.cos(a))
+    }
+  }
+  const indices = []
+  for (let i = 0; i < steps; i++) {
+    for (let k = 0; k < 4; k++) {
+      const a = i * 4 + k
+      const b = i * 4 + ((k + 1) % 4)
+      const c = (i + 1) * 4 + ((k + 1) % 4)
+      const d = (i + 1) * 4 + k
+      indices.push(a, b, c, a, c, d)
+    }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+
+  const material = rubberMaterial()
+  material.side = THREE.DoubleSide // the band is open at its ends, behind the lugs
+  return mesh('Strap', geometry, material)
 }
 
-// Kids cap: a short cap with a fold-up straw spout and a carry loop on top
+// Kids cap: a low dome with a short, soft silicone spout on a wider base,
+// tipped back a little, and a small finger loop on the side for carrying
 function strawCap(capRadius, capHeight, y) {
   const top = y + capHeight
+  const domeHeight = 0.006
+  const collarHeight = 0.004
+  const spoutRadius = 0.0075
+  const spoutLength = 0.008
+  const tilt = -0.3 // radians, leaning towards the back
+  const collarTop = top + domeHeight + collarHeight
   return [
     mesh('Cap', capShape(capRadius, capHeight, y), rubberMaterial()),
-    mesh('Spout', new RoundedBoxGeometry(0.016, 0.034, 0.014, 3, 0.006), rubberMaterial(), {
-      position: [-capRadius * 0.35, top + 0.013, capRadius * 0.2],
-      rotation: [0.45, 0, 0.35],
+    mesh('CapDome', lathe([...quarter(capRadius * 0.82, top - 0.001, 0, top + domeHeight)]), rubberMaterial()),
+    // Silicone base the spout grows out of
+    mesh('SpoutCollar', new THREE.CylinderGeometry(0.0105, 0.012, collarHeight + 0.002, 32), rubberMaterial(), {
+      position: [0, top + domeHeight + collarHeight / 2 - 0.001, 0],
     }),
-    mesh('CapLoop', new THREE.TorusGeometry(0.011, 0.0035, 12, 32, Math.PI), rubberMaterial(), {
-      position: [capRadius * 0.35, top, -capRadius * 0.1],
-      rotation: [0, Math.PI / 2, 0],
+    // A short rounded nub, so it reads as a drinking spout
+    mesh('Spout', new THREE.CapsuleGeometry(spoutRadius, spoutLength, 8, 32), rubberMaterial(), {
+      position: [0, collarTop + spoutLength / 2 + 0.002, Math.sin(tilt) * (spoutLength / 2 + 0.004)],
+      rotation: [tilt, 0, 0],
+    }),
+    mesh('CapLoop', new THREE.TorusGeometry(0.0065, 0.0025, 12, 32), rubberMaterial(), {
+      position: [capRadius + 0.005, y + capHeight * 0.5, 0],
     }),
   ]
 }
