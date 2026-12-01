@@ -4,22 +4,25 @@ import { Suspense, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { ContactShadows, OrbitControls, PerspectiveCamera } from '@react-three/drei'
-import { products } from '@/lib/products'
+import { useActiveProduct } from '@/lib/active-product'
 import { useEditorStore } from '@/lib/store'
 import { ExportHandle } from './ExportHandle'
 import { Lighting, setUpRenderer } from './Lighting'
+import { ModelErrorBoundary } from './ModelErrorBoundary'
 import { FLOOR_Y, ProductModel } from './ProductModel'
 
+const DEFAULT_CAMERA: [number, number, number] = [0, 0.5, 3]
+
 export function Scene() {
-  const productId = useEditorStore((s) => s.productId)
-  const variantId = useEditorStore((s) => s.variantId)
+  const product = useActiveProduct()
   const productColor = useEditorStore((s) => s.productColor)
   const viewResetCount = useEditorStore((s) => s.viewResetCount)
   const lighting = useEditorStore((s) => s.lighting)
-  const product = products[productId]
+  const updateCustomModel = useEditorStore((s) => s.updateCustomModel)
+  const camera = product?.camera ?? DEFAULT_CAMERA
   // Changing the key remounts the camera and controls, which puts them back
   // at the product's starting position (on product change or "Reset view").
-  const viewKey = `${productId}-${variantId}-${viewResetCount}`
+  const viewKey = `${product?.model}-${viewResetCount}`
 
   return (
     <Canvas
@@ -28,7 +31,7 @@ export function Scene() {
       gl={{ preserveDrawingBuffer: true }}
       onCreated={({ gl }) => setUpRenderer(gl)}
     >
-      <PerspectiveCamera key={`cam-${viewKey}`} makeDefault position={product.camera} fov={45} />
+      <PerspectiveCamera key={`cam-${viewKey}`} makeDefault position={camera} fov={45} />
       <OrbitControls
         key={`ctl-${viewKey}`}
         makeDefault
@@ -48,13 +51,21 @@ export function Scene() {
           <Lighting preset={lighting} />
         </Suspense>
         <Turntable>
-          {/* `key` gives each product a fresh model (and fresh print-area lookup) */}
-          <ProductModel
-            key={`${productId}-${variantId}`}
-            productId={productId}
-            variantId={variantId}
-            color={productColor}
-          />
+          {/* `key` gives each model a fresh start (and fresh print-area lookup) */}
+          {product && (
+            <ModelErrorBoundary
+              key={product.model}
+              onError={() => {
+                if (product.isCustom) {
+                  updateCustomModel({
+                    error: 'This file couldn’t be opened as a 3D model. Try exporting it as .glb again.',
+                  })
+                }
+              }}
+            >
+              <ProductModel product={product} color={productColor} />
+            </ModelErrorBoundary>
+          )}
         </Turntable>
       </Suspense>
 

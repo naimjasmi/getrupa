@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { products, type ProductId } from './products'
+import { products, type PrintSide, type PrintType, type ProductId } from './products'
 import type { Background, LightingId } from './scene-options'
 
 // Where the logo sits on the print area. All values are relative, so the same
@@ -13,8 +13,23 @@ export type LogoTransform = {
 
 export const DEFAULT_LOGO_TRANSFORM: LogoTransform = { x: 0, y: 0, scale: 1, rotation: 0 }
 
+// A 3D model the user uploaded. Like their logo, it's a blob: URL and never
+// leaves their device. The mesh list is filled in once it has loaded.
+export type CustomModel = {
+  url: string
+  fileName: string
+  meshes: string[] | null
+  printArea: string | null
+  printType: PrintType
+  printSide: PrintSide
+  colorParts: string[]
+  error: string | null
+}
+
 type EditorState = {
-  productId: ProductId
+  // A built-in product, or 'custom' for the user's own model
+  productId: ProductId | 'custom'
+  customModel: CustomModel | null
   // Which size or model of the product, a key of its `variants` in products.ts
   variantId: string
   productColor: string
@@ -30,7 +45,9 @@ type EditorState = {
   // Changing this number resets the camera to the product's starting view
   viewResetCount: number
 
-  setProductId: (id: ProductId) => void
+  setProductId: (id: ProductId | 'custom') => void
+  setCustomModel: (file: File | null) => void
+  updateCustomModel: (changes: Partial<CustomModel>) => void
   setVariantId: (id: string) => void
   setProductColor: (color: string) => void
   setLogo: (file: File | null) => void
@@ -44,6 +61,7 @@ type EditorState = {
 
 export const useEditorStore = create<EditorState>()((set, get) => ({
   productId: 'tumbler',
+  customModel: null,
   variantId: products.tumbler.defaultVariant,
   productColor: '#e8e4dc',
   logoUrl: null,
@@ -54,7 +72,41 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
   viewResetCount: 0,
 
   setProductId: (productId) =>
-    set({ productId, variantId: products[productId].defaultVariant, productTurn: 0 }),
+    set(
+      productId === 'custom'
+        ? { productId, productTurn: 0 }
+        : { productId, variantId: products[productId].defaultVariant, productTurn: 0 },
+    ),
+  setCustomModel: (file) => {
+    const old = get().customModel
+    if (old) URL.revokeObjectURL(old.url)
+    if (!file) {
+      // Back to a built-in product if the model being shown is removed
+      set((s) => ({
+        customModel: null,
+        ...(s.productId === 'custom'
+          ? { productId: 'tumbler' as const, variantId: products.tumbler.defaultVariant }
+          : {}),
+      }))
+      return
+    }
+    set({
+      productId: 'custom',
+      productTurn: 0,
+      customModel: {
+        url: URL.createObjectURL(file),
+        fileName: file.name,
+        meshes: null,
+        printArea: null,
+        printType: 'place',
+        printSide: 0,
+        colorParts: [],
+        error: null,
+      },
+    })
+  },
+  updateCustomModel: (changes) =>
+    set((s) => (s.customModel ? { customModel: { ...s.customModel, ...changes } } : {})),
   setVariantId: (variantId) => set({ variantId, productTurn: 0 }),
   setProductColor: (productColor) => set({ productColor }),
   setLogo: (file) => {

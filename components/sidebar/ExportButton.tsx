@@ -19,7 +19,7 @@ export function ExportButton() {
     try {
       const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')
       await exportPng({
-        fileName: `rupa-${productId}-${variantId}-${stamp}.png`,
+        fileName: `rupa-${productId === 'custom' ? 'my-model' : `${productId}-${variantId}`}-${stamp}.png`,
         background,
         watermark: true,
       })

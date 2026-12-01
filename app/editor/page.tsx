@@ -5,6 +5,7 @@ import { Scene } from '@/components/scene/Scene'
 import { ViewControls } from '@/components/scene/ViewControls'
 import { BackgroundPicker } from '@/components/sidebar/BackgroundPicker'
 import { ColorPicker } from '@/components/sidebar/ColorPicker'
+import { CustomModelSetup } from '@/components/sidebar/CustomModelSetup'
 import { ExportButton } from '@/components/sidebar/ExportButton'
 import { LogoPosition } from '@/components/sidebar/LogoPosition'
 import { LightingPicker } from '@/components/sidebar/LightingPicker'
@@ -19,6 +20,7 @@ import { useEditorStore } from '@/lib/store'
 export default function EditorPage() {
   const background = useEditorStore((s) => s.background)
   const hasLogo = useEditorStore((s) => s.logoUrl !== null)
+  const showingCustomModel = useEditorStore((s) => s.productId === 'custom')
 
   return (
     <main className="flex h-dvh flex-col overflow-hidden md:flex-row">
@@ -53,6 +55,13 @@ export default function EditorPage() {
             <h2 className="text-sm font-medium text-neutral-600">Product</h2>
             <ProductPicker />
           </section>
+
+          {showingCustomModel && (
+            <section className="flex flex-col gap-2">
+              <h2 className="text-sm font-medium text-neutral-600">Your model</h2>
+              <CustomModelSetup />
+            </section>
+          )}
 
           <section className="flex flex-col gap-2">
             <h2 className="text-sm font-medium text-neutral-600">Logo</h2>

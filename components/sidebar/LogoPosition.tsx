@@ -2,7 +2,7 @@
 
 import { Slider } from '@/components/ui/slider'
 import { Button } from '@/components/ui/button'
-import { products } from '@/lib/products'
+import { useActiveProduct } from '@/lib/active-product'
 import { useEditorStore, type LogoTransform } from '@/lib/store'
 
 type Control = {
@@ -38,11 +38,12 @@ const PLACE_CONTROLS: Control[] = [
 const CONTROLS = { wrap: WRAP_CONTROLS, full: FULL_CONTROLS, place: PLACE_CONTROLS }
 
 export function LogoPosition() {
-  const productId = useEditorStore((s) => s.productId)
+  const product = useActiveProduct()
   const logoTransform = useEditorStore((s) => s.logoTransform)
   const setLogoTransform = useEditorStore((s) => s.setLogoTransform)
   const resetLogoTransform = useEditorStore((s) => s.resetLogoTransform)
-  const controls = CONTROLS[products[productId].printType]
+  if (!product) return null
+  const controls = CONTROLS[product.printType]
 
   return (
     <div className="flex flex-col gap-4">

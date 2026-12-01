@@ -8,6 +8,10 @@
 // - place: a logo placed on a flat-ish area, movable and resizable (jersey chest)
 export type PrintType = 'wrap' | 'full' | 'place'
 
+// Which way the print area faces, in degrees around the model:
+// 0 front, 90 right, 180 back, 270 left. Built-in models all face front.
+export type PrintSide = 0 | 90 | 180 | 270
+
 export type Variant = {
   name: string // shown in the editor, e.g. "Coffee 350ml"
   shortName: string // shown where space is tight, e.g. "350ml"
@@ -73,6 +77,20 @@ export const products = {
 } satisfies Record<string, Product>
 
 export type ProductId = keyof typeof products
+
+// Everything the 3D scene needs to show one product: a built-in product's
+// chosen size, or the user's own uploaded model (see lib/active-product.ts)
+export type ActiveProduct = {
+  isCustom: boolean
+  name: string
+  model: string
+  printArea: string | null // null until the user picks one for their model
+  printType: PrintType
+  printSide: PrintSide
+  colorParts: string[]
+  finish: Product['finish'] | null // null keeps the model's own surface
+  camera: [number, number, number]
+}
 
 export const productIds = Object.keys(products) as ProductId[]
 

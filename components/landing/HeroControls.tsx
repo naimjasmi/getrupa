@@ -16,8 +16,9 @@ export function HeroControls() {
   const variantId = useEditorStore((s) => s.variantId)
   const setProductId = useEditorStore((s) => s.setProductId)
   const setVariantId = useEditorStore((s) => s.setVariantId)
-  const product: Product = products[productId]
-  const variants = Object.entries(product.variants)
+  // The user's own model (from the editor) has no sizes
+  const product: Product | null = productId === 'custom' ? null : products[productId]
+  const variants = product ? Object.entries(product.variants) : []
   const hasLogo = useEditorStore((s) => s.logoUrl !== null)
   const setLogo = useEditorStore((s) => s.setLogo)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -42,7 +43,7 @@ export function HeroControls() {
       </div>
 
       {variants.length > 1 && (
-        <div role="group" aria-label={`${product.name} size`} className="flex gap-1">
+        <div role="group" aria-label={`${product?.name} size`} className="flex gap-1">
           {variants.map(([id, variant]) => (
             <button
               key={id}

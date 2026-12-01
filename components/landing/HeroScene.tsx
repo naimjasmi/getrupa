@@ -3,9 +3,11 @@
 import { Suspense, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
+import { useActiveProduct } from '@/lib/active-product'
 import type { ProductId } from '@/lib/products'
 import { useEditorStore } from '@/lib/store'
 import { Lighting, setUpRenderer } from '@/components/scene/Lighting'
+import { ModelErrorBoundary } from '@/components/scene/ModelErrorBoundary'
 import { FLOOR_Y, ProductModel } from '@/components/scene/ProductModel'
 
 // What the product wears until the visitor tries their own logo: a badge for
@@ -21,7 +23,7 @@ const SAMPLE_DESIGNS: Record<ProductId, string> = {
 // The canvas is transparent, so the giant RUPA type behind it shows through.
 export default function HeroScene() {
   const productId = useEditorStore((s) => s.productId)
-  const variantId = useEditorStore((s) => s.variantId)
+  const product = useActiveProduct()
   const productColor = useEditorStore((s) => s.productColor)
   // Respect the "reduce motion" setting: no auto-rotation, dragging still works
   const [reduceMotion] = useState(
@@ -44,13 +46,16 @@ export default function HeroScene() {
       />
       <Suspense fallback={null}>
         <Lighting preset="studio" />
-        <ProductModel
-          key={`${productId}-${variantId}`}
-          productId={productId}
-          variantId={variantId}
-          color={productColor}
-          sampleLogoUrl={SAMPLE_DESIGNS[productId]}
-        />
+        {product && (
+          <ModelErrorBoundary key={product.model} onError={() => {}}>
+            <ProductModel
+              product={product}
+              color={productColor}
+              // The user's own model has no sample design
+              sampleLogoUrl={productId === 'custom' ? undefined : SAMPLE_DESIGNS[productId]}
+            />
+          </ModelErrorBoundary>
+        )}
       </Suspense>
       <ContactShadows position={[0, FLOOR_Y, 0]} opacity={0.35} scale={4} blur={2.5} far={1.5} />
     </Canvas>
